@@ -1,7 +1,12 @@
 {
   "title": "ネットワーク",
   "description": "全9レッスンと総合演習。IP、ルーター、DNS、TCP、HTTP、nginx、証明書。部品を壊し、設定を書き換えてエラーを出し、直して役割を覚える。",
-  "order": 6,
+  "group": "basics",
+  "order": 13,
   "practice": "net",
-  "languages": ["sh", "bash", "shell"]
+  "languages": [
+    "sh",
+    "bash",
+    "shell"
+  ]
 }

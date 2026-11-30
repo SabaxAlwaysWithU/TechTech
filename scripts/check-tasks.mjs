@@ -75,6 +75,9 @@ for (const field of readdirSync(root)) {
   const fieldJson = join(root, field, 'field.json');
   const fieldInfo = existsSync(fieldJson) ? JSON.parse(readFileSync(fieldJson, 'utf8')) : {};
   const practice = fieldInfo.practice ?? 'sql';
+  // トップページのまとまり(content/groups.json)に入っているか
+  const groupIds = JSON.parse(readFileSync(join(root, 'groups.json'), 'utf8')).map((g) => g.id);
+  if (!groupIds.includes(fieldInfo.group)) { console.log(`!! ${field}/field.json の group「${fieldInfo.group}」は content/groups.json にありません`); failures++; }
   // renamed(古いフォルダ名 → 新しい名前)の行き先が、今あるレッスンか
   for (const [from, to] of Object.entries(fieldInfo.renamed ?? {})) {
     if (!existsSync(join(root, field, to, 'article.md'))) { console.log(`!! ${field}/field.json の renamed: ${from} → ${to} の行き先がありません`); failures++; }
