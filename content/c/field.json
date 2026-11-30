@@ -1,7 +1,10 @@
 {
   "title": "C",
   "description": "全8レッスンと総合演習。OS や機器の土台になっている言語。型、関数、配列と文字列、そしてほかの言語では見えないポインタとメモリを、自分の手で動かして学ぶ。",
-  "order": 10,
+  "group": "programming",
+  "order": 7,
   "practice": "c",
-  "languages": ["c"]
+  "languages": [
+    "c"
+  ]
 }

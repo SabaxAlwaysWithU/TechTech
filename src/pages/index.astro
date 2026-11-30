@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Intro from '../components/Intro.astro';
-import { getFields, getLessons } from '../lib/content';
+import { getFields, getLessons, getGroups } from '../lib/content';
 import { fieldIcon } from '../lib/icons';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const fields = await Promise.all(
@@ -12,6 +12,8 @@ const fields = await Promise.all(
   })),
 );
 const allLessons = fields.flatMap((f) => f.lessons);
+// まとまりごとに分ける(content/groups.json の順。まとまりの中は field.json の order の順)
+const groups = getGroups().map((g) => ({ ...g, fields: fields.filter((f) => f.group === g.id) })).filter((g) => g.fields.length);
 // 起動画面のログに出す練習場の種類(分野の並び順、重複なし)
 const practices = [...new Set(fields.map((f) => f.practice))];
 ---
@@ -20,21 +22,27 @@ const practices = [...new Set(fields.map((f) => f.practice))];
   <main class="prose">
     <h1>レッスン</h1>
     <p class="muted">分野を選んでください。どの分野も「記事を読む → クイズに答える → 練習場で打つ」の3ステップで進みます。</p>
-    <ul class="lesson-list">
-      {fields.map((f, i) => (
-        <li data-field={JSON.stringify(f.lessons)}>
-          {f.icon
-            ? <span class="field-icon" style={`--icon: url("${f.icon}")`} aria-hidden="true"></span>
-            : <span class="num">{i + 1}</span>}
-          <div style="flex: 1; min-width: 0;">
-            <a href={`${base}/${f.id}/`}>{f.title}</a>
-            <span class="desc">{f.description}</span>
-            <span class="rate muted" data-rate></span>
-            <span class="bar" aria-hidden="true"><span class="bar-fill" data-bar></span></span>
-          </div>
-        </li>
-      ))}
-    </ul>
+    {groups.map((g) => (
+      <section class="group" aria-labelledby={`group-${g.id}`}>
+        <h2 id={`group-${g.id}`}>{g.title}</h2>
+        <p class="group-desc muted">{g.description}</p>
+        <ul class="lesson-list">
+          {g.fields.map((f, i) => (
+            <li data-field={JSON.stringify(f.lessons)}>
+              {f.icon
+                ? <span class="field-icon" style={`--icon: url("${f.icon}")`} aria-hidden="true"></span>
+                : <span class="num">{i + 1}</span>}
+              <div style="flex: 1; min-width: 0;">
+                <a href={`${base}/${f.id}/`}>{f.title}</a>
+                <span class="desc">{f.description}</span>
+                <span class="rate muted" data-rate></span>
+                <span class="bar" aria-hidden="true"><span class="bar-fill" data-bar></span></span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </main>
 
   <script>
@@ -52,6 +60,9 @@ const practices = [...new Set(fields.map((f) => f.practice))];
     }
   </script>
   <style>
+    .group { margin-top: 2.5rem; }
+    .group h2 { font-size: 1.15rem; margin: 0 0 0.25rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+    .group-desc { font-size: 0.9rem; margin: 0.5rem 0 1rem; }
     .rate { display: block; font-size: 0.8rem; margin-top: 0.3rem; font-variant-numeric: tabular-nums; }
     .bar { display: block; height: 4px; background: var(--surface); border-radius: 999px; margin-top: 0.45rem; overflow: hidden; }
     .bar-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }

@@ -1,7 +1,12 @@
 {
   "title": "GitとGitHub",
   "description": "全6レッスンと総合演習。コードの履歴を残し、戻し、分けて、GitHubで共有する。疑似ターミナルで実際に打つ。",
-  "order": 7,
+  "group": "basics",
+  "order": 14,
   "practice": "shell",
-  "languages": ["sh", "bash", "shell"]
+  "languages": [
+    "sh",
+    "bash",
+    "shell"
+  ]
 }

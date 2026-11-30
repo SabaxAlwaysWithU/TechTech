@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getFields, getLessons } from '../../lib/content';
+import { getFields, getLessons, getGroups } from '../../lib/content';
 import { fieldIcon } from '../../lib/icons';
 
 export async function getStaticPaths() {
@@ -12,10 +12,11 @@ export async function getStaticPaths() {
 const { field, lessons } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const icon = fieldIcon(field.id);
+const group = getGroups().find((g) => g.id === field.group);
 ---
 <Base title={`${field.title} — TechTech`}>
   <main class="prose">
-    <p class="eyebrow muted"><a href={`${base}/`}>レッスン</a> · {field.title}</p>
+    <p class="eyebrow muted"><a href={`${base}/`}>レッスン</a> · {group && <><a href={`${base}/#group-${group.id}`}>{group.title}</a> · </>}{field.title}</p>
     {icon && <span class="field-icon field-icon-lg" style={`--icon: url("${icon}")`} aria-hidden="true"></span>}
     <h1>{field.title}</h1>
     <p class="muted">{field.description}</p>
