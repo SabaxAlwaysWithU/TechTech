@@ -27,11 +27,11 @@ const practices = [...new Set(fields.map((f) => f.practice))];
         <h2 id={`group-${g.id}`}>{g.title}</h2>
         <p class="group-desc muted">{g.description}</p>
         <ul class="lesson-list">
-          {g.fields.map((f, i) => (
+          {g.fields.map((f) => (
             <li data-field={JSON.stringify(f.lessons)}>
               {f.icon
                 ? <span class="field-icon" style={`--icon: url("${f.icon}")`} aria-hidden="true"></span>
-                : <span class="num">{i + 1}</span>}
+                : <span class="num" aria-hidden="true"></span>}
               <div style="flex: 1; min-width: 0;">
                 <a href={`${base}/${f.id}/`}>{f.title}</a>
                 <span class="desc">{f.description}</span>
@@ -66,9 +66,9 @@ const practices = [...new Set(fields.map((f) => f.practice))];
     .rate { display: block; font-size: 0.8rem; margin-top: 0.3rem; font-variant-numeric: tabular-nums; }
     .bar { display: block; height: 4px; background: var(--surface); border-radius: 999px; margin-top: 0.45rem; overflow: hidden; }
     .bar-fill { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
-    .lesson-list li.complete .num { color: var(--accent); }
+    .lesson-list li.complete .num { background: var(--accent); }
     .lesson-list li.complete .field-icon { background-color: var(--accent); }
-    /* アイコンと番号の幅をそろえ、分野名の書き出し位置を合わせる */
+    /* 画像がまだない分野は灰色の丸。アイコンと幅をそろえ、分野名の書き出し位置を合わせる */
     .lesson-list .num, .lesson-list .field-icon { width: 2.25rem; min-width: 2.25rem; height: 2.25rem; align-self: center; }
   </style>
 </Base>

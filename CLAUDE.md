@@ -56,5 +56,8 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 
 ## いずれやるかもしれないこと
 
-- パスワードのハッシュ化(SQL インジェクションの続き)、XSS の体験(JavaScript の innerHTML の続き)、CSRF など Web のセキュリティをまとめた分野
-
+- サイト内検索(Pagefind ならビルド時に索引を作るだけで GitHub Pages でも動く)
+- 間違えたクイズだけを集めて解き直すページ
+- 初心者向けのおすすめの順番(まとまりをまたいだ道順)
+- sitemap と OGP(astro.config.mjs にはまだ integration がない)
+- 新しい分野の候補: TypeScript(JS の練習場を広げる)、シェルスクリプト(疑似ターミナル)、Docker / コンテナ

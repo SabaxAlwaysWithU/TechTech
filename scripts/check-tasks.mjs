@@ -69,6 +69,7 @@ function samePy(a, b) {
 const SQL = await initSqlJs();
 const root = join(import.meta.dirname, '..', 'content');
 let failures = 0;
+const groupIds = JSON.parse(readFileSync(join(root, 'groups.json'), 'utf8')).map((g) => g.id);
 
 for (const field of readdirSync(root)) {
   if (!statSync(join(root, field)).isDirectory()) continue;
@@ -76,7 +77,6 @@ for (const field of readdirSync(root)) {
   const fieldInfo = existsSync(fieldJson) ? JSON.parse(readFileSync(fieldJson, 'utf8')) : {};
   const practice = fieldInfo.practice ?? 'sql';
   // トップページのまとまり(content/groups.json)に入っているか
-  const groupIds = JSON.parse(readFileSync(join(root, 'groups.json'), 'utf8')).map((g) => g.id);
   if (!groupIds.includes(fieldInfo.group)) { console.log(`!! ${field}/field.json の group「${fieldInfo.group}」は content/groups.json にありません`); failures++; }
   // renamed(古いフォルダ名 → 新しい名前)の行き先が、今あるレッスンか
   for (const [from, to] of Object.entries(fieldInfo.renamed ?? {})) {
