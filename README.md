@@ -33,11 +33,11 @@ src/
     [field]/[lesson]/index.astro     記事
     [field]/[lesson]/quiz.astro      クイズ
     [field]/[lesson]/practice.astro  課題付き練習場
-    settings.astro                   表示切替、進捗リセット
+    settings.astro                   表示切替、進捗の書き出し・読み込み・リセット
   components/Practice.astro  練習場の画面と動作
   lib/sqldb.ts               sql.js の初期化、実行、エラーの日本語補足
   lib/judge.ts               正誤判定(実行結果の比較)
-  lib/progress.ts            進捗の記録(localStorage)
+  lib/progress.ts            進捗の記録(localStorage)。書き出し・読み込み(読み込みは今の進捗に足し合わせる)
   lib/content.ts             コンテンツの読み込み
 public/sql-wasm-browser.wasm sql.js 本体(node_modules/sql.js/dist/ からコピー)
 public/pyodide/              Python 本体(Pyodide)。ビルドのたびに scripts/copy-pyodide.mjs が node_modules からコピーする。git には入れない

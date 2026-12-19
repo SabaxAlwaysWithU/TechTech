@@ -89,6 +89,59 @@ export function resetProgress() {
   } catch {}
 }
 
+// ---- 書き出しと読み込み(別の PC やブラウザへ進捗を持っていく) ----
+// ファイルの形: { "app": "techtech", "version": 1, "exportedAt": "...", "progress": { "sql/02-select": {...} } }
+const FILE_APP = 'techtech';
+
+/** 今の進捗を、ファイルに保存できる文字列にする */
+export function exportProgress(): string {
+  return JSON.stringify({ app: FILE_APP, version: 1, exportedAt: new Date().toISOString(), progress: load() }, null, 2);
+}
+
+/** 1レッスン分を、知っている項目だけ・正しい型のものだけにする(手で書き換えたファイルや壊れたファイルに備える) */
+function clean(v: unknown): LessonProgress | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  const p: LessonProgress = {};
+  if (o.read === true) p.read = true;
+  if (typeof o.quizBest === 'number' && Number.isFinite(o.quizBest) && o.quizBest >= 0) p.quizBest = o.quizBest;
+  if (typeof o.quizTotal === 'number' && Number.isFinite(o.quizTotal) && o.quizTotal >= 0) p.quizTotal = o.quizTotal;
+  if (o.tasks && typeof o.tasks === 'object' && !Array.isArray(o.tasks)) {
+    const tasks = Object.fromEntries(Object.entries(o.tasks).filter(([, done]) => done === true));
+    if (Object.keys(tasks).length) p.tasks = tasks;
+  }
+  return Object.keys(p).length ? p : null;
+}
+
+/**
+ * 書き出したファイルの中身を読み込み、今の進捗に足し合わせる(上書きはしない。読んだ・クリアはどちらかで済んでいれば済み、クイズは良いほう)。
+ * 読み込んだレッスンの数を返す。TechTech のファイルでなければ Error を投げる。
+ */
+export function importProgress(text: string): number {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('ファイルを読めませんでした。TechTech の「進捗を書き出す」で作ったファイルを選んでください。');
+  }
+  const d = data as { app?: unknown; progress?: unknown };
+  if (!d || d.app !== FILE_APP || !d.progress || typeof d.progress !== 'object' || Array.isArray(d.progress)) {
+    throw new Error('TechTech の進捗ファイルではないようです。「進捗を書き出す」で作ったファイルを選んでください。');
+  }
+  const s = load();
+  let count = 0;
+  for (const [id, v] of Object.entries(d.progress)) {
+    if (!/^[\w-]+\/[\w-]+$/.test(id)) continue; // "分野/レッスン" の形だけ
+    const p = clean(v);
+    if (!p) continue;
+    s[id] = merge(s[id] ?? {}, p);
+    count++;
+  }
+  migrate(s); // 古いフォルダ名のまま書き出されたファイルも、今の名前へ引き継ぐ
+  save(s);
+  return count;
+}
+
 /** レッスンの3ステップのうち、いくつ終わったか(0〜3) */
 export function lessonScore(p: LessonProgress, quizCount: number, taskCount: number): number {
   let n = 0;

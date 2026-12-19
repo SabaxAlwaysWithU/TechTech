@@ -22,11 +22,22 @@ import Base from '../layouts/Base.astro';
 
     <h2>記録</h2>
     <p class="muted">記事の既読、クイズの正答数、練習場のクリア状況はこのブラウザの中にだけ保存されています。</p>
+
+    <h3>別の PC やブラウザへ持っていく</h3>
+    <p class="muted">進捗を1つのファイルに書き出し、別の PC で読み込みます。読み込むと、その PC の進捗に足し合わされます(今ある記録は消えません)。</p>
+    <p class="backup">
+      <button id="export-progress" class="btn secondary">進捗を書き出す</button>
+      <button id="import-progress" class="btn secondary">ファイルから読み込む</button>
+      <input id="import-file" type="file" accept=".json,application/json" hidden />
+    </p>
+    <p id="backup-msg" class="muted" role="status"></p>
+
+    <h3>消す</h3>
     <p><button id="reset-progress" class="btn secondary">進捗をすべて消す</button> <span id="reset-msg" class="muted"></span></p>
   </main>
 
   <script>
-    import { resetProgress } from '../lib/progress';
+    import { resetProgress, exportProgress, importProgress } from '../lib/progress';
     for (const b of document.querySelectorAll<HTMLButtonElement>('[data-theme]')) {
       b.addEventListener('click', () => {
         const t = b.dataset.theme!;
@@ -49,5 +60,33 @@ import Base from '../layouts/Base.astro';
       resetProgress();
       document.getElementById('reset-msg')!.textContent = '消しました。';
     });
+
+    // ---- 書き出し・読み込み ----
+    const backupMsg = document.getElementById('backup-msg')!;
+    document.getElementById('export-progress')!.addEventListener('click', () => {
+      const blob = new Blob([exportProgress()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `techtech-progress-${new Date().toLocaleDateString('sv')}.json`; // sv の書き方は 2026-12-20
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      backupMsg.textContent = 'ファイルを保存しました。別の PC でこのページを開き、「ファイルから読み込む」で選んでください。';
+    });
+    const fileInput = document.getElementById('import-file') as HTMLInputElement;
+    document.getElementById('import-progress')!.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      fileInput.value = ''; // 同じファイルをもう一度選んでも動くように
+      if (!file) return;
+      try {
+        const n = importProgress(await file.text());
+        backupMsg.textContent = n ? `${n} レッスン分の進捗を読み込みました。` : '読み込む進捗がありませんでした(まだ何も進めていないファイルです)。';
+      } catch (e) {
+        backupMsg.textContent = (e as Error).message;
+      }
+    });
   </script>
+  <style>
+    .backup { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  </style>
 </Base>
