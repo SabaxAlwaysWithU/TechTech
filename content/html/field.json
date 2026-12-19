@@ -1,7 +1,11 @@
 {
   "title": "HTMLとCSS",
   "description": "全7レッスンと総合演習。Webページの骨組みを書き、見た目を整え、入力フォームを作る。",
-  "order": 2,
+  "group": "web",
+  "order": 1,
   "practice": "html",
-  "languages": ["html", "css"]
+  "languages": [
+    "html",
+    "css"
+  ]
 }

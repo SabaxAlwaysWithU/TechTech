@@ -1,7 +1,8 @@
 {
   "title": "JavaScript",
   "description": "全11レッスンと総合演習。プログラムを書いて動かす。変数、条件、繰り返し、関数、fetch で API からデータを取ってきて画面に表示し、ブラウザに保存し、フォームを受け取る。",
-  "order": 3,
+  "group": "web",
+  "order": 2,
   "practice": "js",
   "languages": [
     "js",

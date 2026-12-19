@@ -1,7 +1,8 @@
 {
   "title": "Webアプリの道具",
   "description": "全8レッスンと総合演習。フレームワーク、データベース、公開先。何があって、どれをいつ選ぶか。コードを書かない選択肢と、公開したあとのサーバーの裏側まで。",
-  "order": 8,
+  "group": "web",
+  "order": 4,
   "practice": "stack",
   "languages": [],
   "renamed": {

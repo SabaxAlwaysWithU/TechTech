@@ -1,7 +1,12 @@
 {
   "title": "OSの仕組み",
   "description": "全6レッスンと総合演習。パソコンの土台であるOSが何をしているかを、疑似ターミナルで触りながら学ぶ。",
-  "order": 4,
+  "group": "basics",
+  "order": 11,
   "practice": "shell",
-  "languages": ["sh", "bash", "shell"]
+  "languages": [
+    "sh",
+    "bash",
+    "shell"
+  ]
 }

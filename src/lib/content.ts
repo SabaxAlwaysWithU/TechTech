@@ -13,6 +13,7 @@ export interface Field {
   title: string;
   description: string;
   order: number;
+  group: string; // トップページのまとまり(content/groups.json の id)
   practice: PracticeKind;
   languages: string[]; // 記事中でこの言語のコード例に「練習場で試す」を付ける
   renamed?: Record<string, string>; // 古いレッスンのフォルダ名 → 新しい名前。進捗を引き継ぐ(lib/progress.ts)
@@ -169,6 +170,17 @@ export interface Lesson {
   description: string;
   quiz: QuizQuestion[];
   tasks: Task[];
+}
+
+/** トップページの分野のまとまり。content/groups.json の並び順で出す */
+export interface FieldGroup {
+  id: string;
+  title: string;
+  description: string;
+}
+import groupList from '../../content/groups.json';
+export function getGroups(): FieldGroup[] {
+  return groupList as FieldGroup[];
 }
 
 const fieldFiles = import.meta.glob<Omit<Field, 'id'>>('/content/*/field.json', { eager: true, import: 'default' });
