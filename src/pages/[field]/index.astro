@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const icon = fieldIcon(field.id);
 const group = getGroups().find((g) => g.id === field.group);
 ---
-<Base title={`${field.title} — TechTech`}>
+<Base title={`${field.title} — TechTech`} description={field.description}>
   <main class="prose">
     <p class="eyebrow muted"><a href={`${base}/`}>レッスン</a> · {group && <><a href={`${base}/#group-${group.id}`}>{group.title}</a> · </>}{field.title}</p>
     {icon && <span class="field-icon field-icon-lg" style={`--icon: url("${icon}")`} aria-hidden="true"></span>}

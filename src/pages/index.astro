@@ -18,7 +18,7 @@ const groups = getGroups().map((g) => ({ ...g, fields: fields.filter((f) => f.gr
 // 起動画面のログに出す練習場の種類(分野の並び順、重複なし)
 const practices = [...new Set(fields.map((f) => f.practice))];
 ---
-<Base title="TechTech">
+<Base title="TechTech — PCの基礎を、手を動かして学ぶ">
   <Intro fieldCount={fields.length} lessonCount={allLessons.length} lessons={allLessons} practices={practices} />
   <main class="prose">
     <h1>レッスン</h1>

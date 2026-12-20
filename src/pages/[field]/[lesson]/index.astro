@@ -27,7 +27,7 @@ const stepProps = {
   nextLabel: next ? `次のレッスン: ${next.title}` : 'レッスン一覧へ',
 };
 ---
-<Base title={`${lesson.title} — ${field.title}`}>
+<Base title={`${lesson.title} — ${field.title} | TechTech`} description={`${field.title} レッスン${lesson.number}「${lesson.title}」: ${lesson.description}。記事を読んで、クイズとブラウザの中の練習場で確かめる。`} ogType="article">
   <LessonSteps {...stepProps} current="article" />
   <main class="prose article" data-lesson={lesson.id} data-practice={practiceHref} data-param={param} data-languages={field.languages.join(',')}>
     <p class="eyebrow muted"><a href={`${base}/${lesson.field}/`}>{field.title}</a> · レッスン{lesson.number}</p>

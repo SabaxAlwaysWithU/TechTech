@@ -18,7 +18,7 @@ const stepProps = {
   nextLabel: next ? `次のレッスン: ${next.title}` : 'レッスン一覧へ',
 };
 ---
-<Base title={`クイズ — ${lesson.title}`}>
+<Base title={`クイズ — ${lesson.title} | TechTech`} description={`「${lesson.title}」の確認クイズ(${lesson.quiz.length}問)。記事の内容を4択で確かめる。`}>
   <LessonSteps {...stepProps} current="quiz" />
   <main class="prose quiz">
     <p class="eyebrow muted"><a href={articleHref}>{lesson.number}. {lesson.title}</a> · クイズ</p>

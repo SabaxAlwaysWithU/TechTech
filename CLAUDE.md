@@ -47,6 +47,7 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 - 2026-12-20 サイト内検索を追加(`/search/`、上のバーに「検索」)。Pagefind 1.6 を devDependencies に入れ、`npm run build` が `astro build && pagefind --site dist` になった。索引に入るのは記事ページの `data-pagefind-body`(本文)だけ。結果は JavaScript で作るので、search.astro のスタイルは `.search-page` で範囲を絞った `is:global`。browser-check が「DNS」「ポインタ」「主キー」で最初の結果とリンク先を確かめる
 - 2026-12-20 復習ページを追加(`/review/`)。クイズで1問答えるたびに `progress.ts` の `missed`(問題文から作る印、`lib/quizkey.ts`)を付け外しし、正解するまで残す。トップページに「間違えたままの問題が n 問」の入口。それより前に解いたクイズの間違いは記録されていない。クイズの出題は `lib/quiz-runner.ts` で共通、見た目は global.css の `main.quiz`。問題文を書き換えると、その問題の記録は復習ページを開いたときに消える
 - 2026-12-20 おすすめの順番を追加(`/routes/`、`content/routes.json`)。目的別に3つ、まとまりをまたいで分野を並べる。順番の中身と「なぜ」の一言は Claude が考えたもので、ユーザーが見直してよい。選ぶとトップページに「続き」(順番の中で、3ステップを終えていない最初のレッスン)。選んだ順番は localStorage の `route`(進捗の書き出しには入らない)。JavaScript で作る要素の見た目は、範囲付きスタイルが効かないので `:global` か `is:global` にする
+- 2026-12-20 sitemap と OGP を追加。`@astrojs/sitemap`(SITE を渡したビルドでだけ sitemap-index.xml ができる。手元のビルドでは「Skipping」の警告が出るのは正常)。Base.astro の props に `description` / `ogType` / `noindex`。カードの画像は public/og.png(元は scripts/og-image.html、PowerShell からヘッドレス Edge の --screenshot で作る)。Git Bash で `BASE=/TechTech` を渡すとパスに書き換えられるので、BASE 付きのビルドは PowerShell で
 
 ## 次にやること
 
@@ -60,5 +61,4 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 
 ## いずれやるかもしれないこと
 
-- sitemap と OGP(astro.config.mjs にはまだ integration がない)
 - 新しい分野の候補: TypeScript(JS の練習場を広げる)、シェルスクリプト(疑似ターミナル)、Docker / コンテナ
