@@ -1,0 +1,146 @@
+[
+  {
+    "id": "greet",
+    "title": "引数を使う",
+    "text": "<p>1つ目の引数の名前に向けて、<code>こんにちは、さばさん</code> のように表示するスクリプトを書いてください。課題の引数は <code>さば</code> です。判定では別の名前でも確かめます。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\necho \"こんにちは、$1さん\"\n",
+    "hints": [
+      "1つ目の引数は $1 です。",
+      "echo \"こんにちは、$1さん\""
+    ],
+    "args": [
+      "さば"
+    ],
+    "expectOutput": [
+      "こんにちは、さばさん"
+    ],
+    "runs": [
+      {
+        "label": "引数「たら」",
+        "args": [
+          "たら"
+        ],
+        "expectOutput": [
+          "こんにちは、たらさん"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sum",
+    "title": "2つの引数を足す",
+    "text": "<p>2つの数を引数で受け取り、<code>3 + 4 = 7</code> の形で表示してください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\necho \"$1 + $2 = $(( $1 + $2 ))\"\n",
+    "hints": [
+      "1つ目は $1、2つ目は $2。計算は $(( $1 + $2 )) です。",
+      "echo \"$1 + $2 = $(( $1 + $2 ))\""
+    ],
+    "args": [
+      "3",
+      "4"
+    ],
+    "expectOutput": [
+      "3 + 4 = 7"
+    ],
+    "runs": [
+      {
+        "label": "引数「10 25」",
+        "args": [
+          "10",
+          "25"
+        ],
+        "expectOutput": [
+          "10 + 25 = 35"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "count-args",
+    "title": "引数の数とぜんぶ",
+    "text": "<p>受け取った引数の数と、引数ぜんぶを、次の形で表示してください。</p><pre>引数は 3 個です\nぜんぶ: さば たら あじ</pre>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\necho \"引数は $# 個です\"\necho \"ぜんぶ: $@\"\n",
+    "hints": [
+      "引数の数は $#、ぜんぶは $@ です。",
+      "echo \"引数は $# 個です\" と echo \"ぜんぶ: $@\""
+    ],
+    "args": [
+      "さば",
+      "たら",
+      "あじ"
+    ],
+    "expectOutput": [
+      "引数は 3 個です",
+      "ぜんぶ: さば たら あじ"
+    ],
+    "runs": [
+      {
+        "label": "引数1つ",
+        "args": [
+          "いわし"
+        ],
+        "expectOutput": [
+          "引数は 1 個です",
+          "ぜんぶ: いわし"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "default",
+    "title": "渡されなかったときの値",
+    "text": "<p>1つ目の引数の名前で <code>ようこそ、さばさん</code> と表示します。引数がないときは <code>ようこそ、ゲストさん</code> と表示してください。課題の引数はなしです。</p>",
+    "starter": "#!/bin/bash\necho \"ようこそ、$1さん\"\n",
+    "answer": "#!/bin/bash\nname=\"${1:-ゲスト}\"\necho \"ようこそ、${name}さん\"\n",
+    "hints": [
+      "${1:-代わり} と書くと、$1 が空のときに代わりの値になります。",
+      "name=\"${1:-ゲスト}\" のあと echo \"ようこそ、${name}さん\""
+    ],
+    "args": [],
+    "expectOutput": [
+      "ようこそ、ゲストさん"
+    ],
+    "runs": [
+      {
+        "label": "引数「さば」",
+        "args": [
+          "さば"
+        ],
+        "expectOutput": [
+          "ようこそ、さばさん"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "or",
+    "title": "失敗したら知らせる",
+    "text": "<p>1つ目の引数のファイルの中身を表示します。ファイルがないときは、<code>cat</code> のエラーは捨てて(<code>2&gt;/dev/null</code>)、代わりに <code>nothing.txt はありません</code> のように表示してください。</p>",
+    "starter": "#!/bin/bash\ncat \"$1\"\n",
+    "answer": "#!/bin/bash\ncat \"$1\" 2>/dev/null || echo \"$1 はありません\"\n",
+    "hints": [
+      "A || B は、A が失敗したときだけ B を動かします。",
+      "cat \"$1\" 2>/dev/null || echo \"$1 はありません\""
+    ],
+    "args": [
+      "nothing.txt"
+    ],
+    "expectOutput": [
+      "nothing.txt はありません"
+    ],
+    "runs": [
+      {
+        "label": "引数「memo.txt」",
+        "args": [
+          "memo.txt"
+        ],
+        "expectOutput": [
+          "買うもの: 牛乳、卵、食パン"
+        ]
+      }
+    ]
+  }
+]

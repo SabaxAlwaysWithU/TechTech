@@ -1,0 +1,120 @@
+[
+  {
+    "id": "count-level",
+    "title": "件数を数える",
+    "text": "<p><code>logs/app.log</code> の <code>ERROR</code> と <code>WARN</code> の行の数を、次の形で表示してください。判定では、別のログでも確かめます。</p><pre>ERROR: 2件\nWARN: 1件</pre>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\necho \"ERROR: $(grep -c ERROR logs/app.log)件\"\necho \"WARN: $(grep -c WARN logs/app.log)件\"\n",
+    "hints": [
+      "grep -c 文字 ファイル で、その文字を含む行の数が出ます。",
+      "echo \"ERROR: $(grep -c ERROR logs/app.log)件\" と、WARN も同じ形で。"
+    ],
+    "expectOutput": [
+      "ERROR: 2件",
+      "WARN: 1件"
+    ],
+    "runs": [
+      {
+        "label": "別のログ",
+        "files": {
+          "logs/app.log": "2026-12-02 08:00:00 INFO サーバーを起動しました\n2026-12-02 08:10:00 INFO ログイン: aji\n2026-12-02 08:20:00 WARN 応答が遅れています(1.8秒)\n2026-12-02 08:30:00 WARN 応答が遅れています(3.0秒)\n2026-12-02 08:40:00 INFO ログイン: saba\n2026-12-02 08:50:00 INFO ログイン: aji\n"
+        },
+        "expectOutput": [
+          "ERROR: 0件",
+          "WARN: 2件"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "messages",
+    "title": "メッセージだけ取り出す",
+    "text": "<p><code>logs/app.log</code> の <code>ERROR</code> の行から、メッセージの部分(空白で区切った4つ目から最後まで)だけを1行ずつ表示してください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ngrep ERROR logs/app.log | cut -d \" \" -f 4-\n",
+    "hints": [
+      "grep ERROR logs/app.log でエラーの行だけにして、パイプで cut に渡します。",
+      "cut -d \" \" -f 4- で、空白で区切った4つ目から最後までです。"
+    ],
+    "expectOutput": [
+      "データベースにつながりません",
+      "ディスクの空きが少なくなっています"
+    ],
+    "runs": [
+      {
+        "label": "別のログ",
+        "files": {
+          "logs/app.log": "2026-12-03 07:00:00 ERROR 設定ファイルが読めません\n2026-12-03 07:00:05 INFO ログイン: iwashi\n"
+        },
+        "expectOutput": [
+          "設定ファイルが読めません"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "top",
+    "title": "最高点の人",
+    "text": "<p><code>scores.csv</code> から、いちばん点数の高い人の名前だけを表示してください(見出しの行は飛ばします)。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ntail -n +2 scores.csv | sort -t , -k 2 -n -r | head -n 1 | cut -d , -f 1\n",
+    "hints": [
+      "tail -n +2 で見出しを飛ばし、sort -t , -k 2 -n -r で2列目の大きい順に並べます。",
+      "head -n 1 で先頭の1行にして、cut -d , -f 1 で名前だけにします。"
+    ],
+    "expectOutput": [
+      "たら"
+    ],
+    "runs": [
+      {
+        "label": "別の scores.csv",
+        "files": {
+          "scores.csv": "name,score\nかつお,64\nぶり,88\n"
+        },
+        "expectOutput": [
+          "ぶり"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "report",
+    "title": "集計をファイルに書く",
+    "text": "<p><code>logs/app.log</code> を集計して、次の内容の <code>report.txt</code> を作ってください。件数はログから数えます。</p><pre>ログの集計\nINFO: 4件\nERROR: 2件</pre>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ncat <<EOF > report.txt\nログの集計\nINFO: $(grep -c INFO logs/app.log)件\nERROR: $(grep -c ERROR logs/app.log)件\nEOF\n",
+    "hints": [
+      "cat <<EOF > report.txt から EOF だけの行までが、report.txt に書かれます(echo … > と >> でも書けます)。",
+      "中で $(grep -c INFO logs/app.log) のように数えます。"
+    ],
+    "expectFiles": {
+      "report.txt": "ログの集計\nINFO: 4件\nERROR: 2件\n"
+    },
+    "runs": [
+      {
+        "label": "別のログ",
+        "files": {
+          "logs/app.log": "2026-12-02 08:00:00 INFO サーバーを起動しました\n2026-12-02 08:10:00 INFO ログイン: aji\n2026-12-02 08:20:00 WARN 応答が遅れています(1.8秒)\n2026-12-02 08:30:00 WARN 応答が遅れています(3.0秒)\n2026-12-02 08:40:00 INFO ログイン: saba\n2026-12-02 08:50:00 INFO ログイン: aji\n"
+        },
+        "expectFiles": {
+          "report.txt": "ログの集計\nINFO: 4件\nERROR: 0件\n"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sed",
+    "title": "置き換えて保存する",
+    "text": "<p><code>memo.txt</code> の <code>牛乳</code> を <code>豆乳</code> に置き換えた内容を、<code>memo2.txt</code> に保存してください。<code>memo.txt</code> はそのままにします。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nsed 's/牛乳/豆乳/' memo.txt > memo2.txt\n",
+    "hints": [
+      "sed 's/前/後/' ファイル で置き換えた内容が出力されます。",
+      "sed 's/牛乳/豆乳/' memo.txt > memo2.txt"
+    ],
+    "expectFiles": {
+      "memo2.txt": "買うもの: 豆乳、卵、食パン\n",
+      "memo.txt": "買うもの: 牛乳、卵、食パン\n"
+    }
+  }
+]

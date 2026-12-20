@@ -6,7 +6,7 @@
 // content/<分野>/schema.sql           分野共通の練習用データ(SQLのみ)
 import { getCollection } from 'astro:content';
 
-export type PracticeKind = 'sql' | 'html' | 'js' | 'ts' | 'python' | 'c' | 'bits' | 'regex' | 'shell' | 'stack' | 'net';
+export type PracticeKind = 'sql' | 'html' | 'js' | 'ts' | 'bash' | 'python' | 'c' | 'bits' | 'regex' | 'shell' | 'stack' | 'net';
 
 export interface Field {
   id: string;
@@ -83,6 +83,13 @@ export interface Task {
   tests?: CTest[];
   // Python: 練習用のファイル(名前 → 中身)。pyrun-core.js の SAMPLE_FILES に足して、実行のたびに作り直す
   files?: Record<string, string>;
+  // シェルスクリプト用(lib/bashrunner.ts)。files は Python と同じく、練習用のファイル(bashrun-core.js の SAMPLE_FILES)に足す
+  args?: string[]; // スクリプトに渡す引数(引数の欄の最初の値にもなる)。expectOutput / exitCode / expectFiles はこの引数で動かした結果と比べる
+  stdin?: string; // スクリプトの標準入力(read で読む)
+  exitCode?: number; // 終了コードがこの値なら正解
+  expectStderr?: boolean; // エラーの出力(>&2)に何か出ていれば正解
+  expectFiles?: Record<string, string | null>; // 実行後のファイル(ホームからの相対パス → 中身。null は「ない」、「名前/」はディレクトリがある)
+  runs?: BashRun[]; // 別の引数・入力でも動かして確かめる
   // シェル(OS)用。ShellCheck は lib/shell.ts
   shellChecks?: ShellCheckLike[];
   // ネットワーク用。NetCheck は lib/netsim.ts
@@ -106,6 +113,17 @@ export interface SqlApp {
 }
 
 /** C の課題の確かめ。利用者の main の代わりに main を付けて実行し、出力を expectOutput と比べる */
+export interface BashRun {
+  label: string; // 判定のメッセージに出す名前(例: "引数なし")
+  args?: string[];
+  stdin?: string;
+  files?: Record<string, string>; // 課題の files に足す
+  expectOutput?: string[];
+  exitCode?: number;
+  expectStderr?: boolean;
+  expectFiles?: Record<string, string | null>;
+}
+
 export interface CTest {
   label: string; // 判定のメッセージに出す名前(例: "add(2, 3)")
   main: string; // 例: int main() { printf("%d\n", add(2, 3)); return 0; }

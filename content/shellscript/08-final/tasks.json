@@ -1,0 +1,167 @@
+[
+  {
+    "id": "backup",
+    "title": "1 バックアップ",
+    "text": "<p>引数で受け取ったファイルを、すべて <code>backup</code> ディレクトリにコピーしてください。</p><ul><li>コピーしたら <code>backup/memo.txt を作りました</code> のように表示する</li><li>ないファイルは <code>nothing.txt はありません</code> とエラーの出力に出して、残りのファイルは続けてコピーする</li><li>1つでもないファイルがあれば終了コード 1、すべてコピーできたら 0 で終わる</li></ul>",
+    "starter": "#!/bin/bash\nmkdir -p backup\n\n",
+    "answer": "#!/bin/bash\nmkdir -p backup\nstatus=0\nfor f in \"$@\"; do\n  if [ ! -f \"$f\" ]; then\n    echo \"$f はありません\" >&2\n    status=1\n    continue\n  fi\n  cp \"$f\" \"backup/$f\"\n  echo \"backup/$f を作りました\"\ndone\nexit \"$status\"\n",
+    "hints": [
+      "status=0 を用意して for f in \"$@\" で1つずつ。[ ! -f \"$f\" ] なら >&2 に出して status=1、continue。",
+      "ある場合は cp \"$f\" \"backup/$f\" と echo。最後に exit \"$status\"。"
+    ],
+    "args": [
+      "memo.txt",
+      "nothing.txt",
+      "scores.csv"
+    ],
+    "expectOutput": [
+      "backup/memo.txt を作りました",
+      "backup/scores.csv を作りました"
+    ],
+    "exitCode": 1,
+    "expectStderr": true,
+    "expectFiles": {
+      "backup/memo.txt": "買うもの: 牛乳、卵、食パン\n",
+      "backup/scores.csv": "name,score\nさば,82\nたら,95\nあじ,70\nいわし,58\n"
+    },
+    "runs": [
+      {
+        "label": "ぜんぶある",
+        "args": [
+          "memo.txt"
+        ],
+        "expectOutput": [
+          "backup/memo.txt を作りました"
+        ],
+        "exitCode": 0,
+        "expectFiles": {
+          "backup/memo.txt": "買うもの: 牛乳、卵、食パン\n"
+        }
+      }
+    ]
+  },
+  {
+    "id": "levels",
+    "title": "2 種類ごとの件数",
+    "text": "<p><code>logs/app.log</code> の <code>INFO</code>、<code>WARN</code>、<code>ERROR</code> の件数を、この順に <code>INFO: 4件</code> の形で表示してください。<code>for</code> で3つの種類を繰り返すと短く書けます。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nfor level in INFO WARN ERROR; do\n  echo \"${level}: $(grep -c \"$level\" logs/app.log)件\"\ndone\n",
+    "hints": [
+      "for level in INFO WARN ERROR; do … done で、種類が1つずつ level に入ります。",
+      "echo \"${level}: $(grep -c \"$level\" logs/app.log)件\""
+    ],
+    "expectOutput": [
+      "INFO: 4件",
+      "WARN: 1件",
+      "ERROR: 2件"
+    ],
+    "runs": [
+      {
+        "label": "別のログ",
+        "files": {
+          "logs/app.log": "2026-12-02 08:00:00 INFO サーバーを起動しました\n2026-12-02 08:10:00 INFO ログイン: aji\n2026-12-02 08:20:00 WARN 応答が遅れています(1.8秒)\n2026-12-02 08:30:00 WARN 応答が遅れています(3.0秒)\n2026-12-02 08:40:00 INFO ログイン: saba\n2026-12-02 08:50:00 INFO ログイン: aji\n"
+        },
+        "expectOutput": [
+          "INFO: 4件",
+          "WARN: 2件",
+          "ERROR: 0件"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "errors",
+    "title": "3 エラーの書き出し",
+    "text": "<p><code>logs/app.log</code> の <code>ERROR</code> の行を <code>errors.txt</code> に書き出し、<code>エラー 2件を errors.txt に書き出しました</code> と表示してください。エラーが1つもないときは、ファイルを作らずに <code>エラーはありません</code> と表示します。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ncount=$(grep -c ERROR logs/app.log)\nif [ \"$count\" -eq 0 ]; then\n  echo \"エラーはありません\"\n  exit 0\nfi\ngrep ERROR logs/app.log > errors.txt\necho \"エラー ${count}件を errors.txt に書き出しました\"\n",
+    "hints": [
+      "count=$(grep -c ERROR logs/app.log) で数えてから、if で 0 かどうかを分けます。",
+      "0 でなければ grep ERROR logs/app.log > errors.txt と echo。0 なら echo \"エラーはありません\" だけ。"
+    ],
+    "expectOutput": [
+      "エラー 2件を errors.txt に書き出しました"
+    ],
+    "expectFiles": {
+      "errors.txt": "2026-12-01 09:13:02 ERROR データベースにつながりません\n2026-12-01 10:02:11 ERROR ディスクの空きが少なくなっています\n"
+    },
+    "runs": [
+      {
+        "label": "エラーのないログ",
+        "files": {
+          "logs/app.log": "2026-12-02 08:00:00 INFO サーバーを起動しました\n2026-12-02 08:10:00 INFO ログイン: aji\n2026-12-02 08:20:00 WARN 応答が遅れています(1.8秒)\n2026-12-02 08:30:00 WARN 応答が遅れています(3.0秒)\n2026-12-02 08:40:00 INFO ログイン: saba\n2026-12-02 08:50:00 INFO ログイン: aji\n"
+        },
+        "expectOutput": [
+          "エラーはありません"
+        ],
+        "expectFiles": {
+          "errors.txt": null
+        }
+      }
+    ]
+  },
+  {
+    "id": "logins",
+    "title": "4 ログインした人",
+    "text": "<p><code>logs/app.log</code> の <code>ログイン:</code> の行から名前(行の最後の言葉)を取り出し、重なりなく、名前の順に1行ずつ表示してください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ngrep 'ログイン:' logs/app.log | awk '{print $NF}' | sort | uniq\n",
+    "hints": [
+      "grep 'ログイン:' でログインの行だけにします。行の最後の言葉は awk '{print $NF}' で取り出せます(cut -d \" \" -f 5 でも可)。",
+      "| sort | uniq で、並べてから重なりをまとめます。"
+    ],
+    "expectOutput": [
+      "saba",
+      "tara"
+    ],
+    "runs": [
+      {
+        "label": "別のログ",
+        "files": {
+          "logs/app.log": "2026-12-02 08:00:00 INFO サーバーを起動しました\n2026-12-02 08:10:00 INFO ログイン: aji\n2026-12-02 08:20:00 WARN 応答が遅れています(1.8秒)\n2026-12-02 08:30:00 WARN 応答が遅れています(3.0秒)\n2026-12-02 08:40:00 INFO ログイン: saba\n2026-12-02 08:50:00 INFO ログイン: aji\n"
+        },
+        "expectOutput": [
+          "aji",
+          "saba"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "organize",
+    "title": "5 写真の整理",
+    "text": "<p><code>photos</code> の中のファイルを、種類ごとに <code>photos/jpg</code> と <code>photos/png</code> に移してください。移し終わったら、<code>jpg: 2枚</code>、<code>png: 1枚</code> の形で枚数を表示します。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nmkdir -p photos/jpg photos/png\njpg=0\npng=0\nfor f in photos/*; do\n  case \"$f\" in\n    *.jpg)\n      mv \"$f\" photos/jpg/\n      jpg=$((jpg + 1))\n      ;;\n    *.png)\n      mv \"$f\" photos/png/\n      png=$((png + 1))\n      ;;\n  esac\ndone\necho \"jpg: ${jpg}枚\"\necho \"png: ${png}枚\"\n",
+    "hints": [
+      "mkdir -p photos/jpg photos/png を先に作り、for f in photos/* で1つずつ case で分けます(ディレクトリの jpg と png は *.jpg に当てはまりません)。",
+      "*.jpg) なら mv \"$f\" photos/jpg/ と数を1増やす。最後に echo で枚数。"
+    ],
+    "expectOutput": [
+      "jpg: 2枚",
+      "png: 1枚"
+    ],
+    "expectFiles": {
+      "photos/jpg/IMG_0001.jpg": "(画像データ)\n",
+      "photos/jpg/IMG_0002.jpg": "(画像データ)\n",
+      "photos/png/cat.png": "(画像データ)\n",
+      "photos/IMG_0001.jpg": null,
+      "photos/cat.png": null
+    },
+    "runs": [
+      {
+        "label": "写真が4枚",
+        "files": {
+          "photos/dog.png": "(画像データ)\n"
+        },
+        "expectOutput": [
+          "jpg: 2枚",
+          "png: 2枚"
+        ],
+        "expectFiles": {
+          "photos/png/dog.png": "(画像データ)\n"
+        }
+      }
+    ]
+  }
+]

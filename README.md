@@ -6,10 +6,10 @@
 
 ```
 npm install
-npm run dev                   # http://localhost:4321(先に Pyodide を public/pyodide/、TypeScript を public/typescript/ にコピーする)
+npm run dev                   # http://localhost:4321(先に Pyodide を public/pyodide/、TypeScript を public/typescript/ にコピーし、just-bash を直して src/lib/justbash.gen.js を作る)
 npm run build                 # dist/ に静的HTMLを出力(同上)。続けて Pagefind が検索の索引を dist/pagefind/ に作る
 npm run preview               # dist/ を確認
-node scripts/check-tasks.mjs  # 全課題の模範解答を実行して確かめる(SQL、JavaScript、TypeScript、Python など)、ほかは形を確かめる
+node scripts/check-tasks.mjs  # 全課題の模範解答を実行して確かめる(SQL、JavaScript、TypeScript、Python、シェルスクリプト など)、ほかは形を確かめる
 node scripts/browser-check.mjs # ビルド後に、全課題をブラウザで解いて確かめる、全ページのスマホ幅も見る
 ```
 
@@ -51,6 +51,7 @@ public/sql-wasm-browser.wasm sql.js 本体(node_modules/sql.js/dist/ からコ�
 public/pyodide/              Python 本体(Pyodide)。ビルドのたびに scripts/copy-pyodide.mjs が node_modules からコピーする。git には入れない
 public/typescript/           TypeScript コンパイラ(typescript.js)、標準の型(libs.json)、エラーの日本語訳(ja.json)。ビルドのたびに scripts/copy-typescript.mjs が node_modules から用意する。git には入れない
 src/lib/picoc.gen.js         C のインタプリタ(picoc-js、MIT)。scripts/prepare-picoc.mjs が node_modules から3か所だけ書き換えて作る。git には入れない
+src/lib/justbash.gen.js      シェルスクリプトの練習場の bash(just-bash、Apache-2.0)。scripts/prepare-justbash.mjs が node_modules から2か所だけ書き換えて作る。git には入れない
 ```
 
 ### レッスンを足す
@@ -69,6 +70,7 @@ src/lib/picoc.gen.js         C のインタプリタ(picoc-js、MIT)。scripts/p
 - `"regex"`: [RegexPractice.astro](src/components/RegexPractice.astro)。パターンを打つたびに、確かめ用の文字列で一致したところに色が付く。判定は [regex-core.js](src/lib/regex-core.js)
 - `"bits"`: [BitsPractice.astro](src/components/BitsPractice.astro)。ビットのボタンを押して 0 / 1 を切り替え、10進・16進・8進・文字・符号あり・小数での値を見る。計算と判定は [bits-core.js](src/lib/bits-core.js)
 - `"c"`: [CPractice.astro](src/components/CPractice.astro)。ブラウザの中の C のインタプリタ(picoc)でコードを実行し、出力を表示する
+- `"bash"`: [BashPractice.astro](src/components/BashPractice.astro)。script.sh を書き、引数・標準入力を付けて、ブラウザの中の bash(just-bash)で実行する。ホームのファイルの欄で、実行でできた・変わった・消えたファイルが分かる
 - `"python"`: [PyPractice.astro](src/components/PyPractice.astro)。ブラウザの中の本物の Python(Pyodide)でコードを実行し、出力を表示
 - `"shell"`: [ShellPractice.astro](src/components/ShellPractice.astro)。疑似ターミナル。仮想のファイル・プロセス・ユーザー・Gitリポジトリは [shell.ts](src/lib/shell.ts)。OS分野と Git分野で共用
 - `"stack"`: [StackPractice.astro](src/components/StackPractice.astro)。要件に合わせて層ごとに道具を選ぶ。選択肢は `content/<分野>/catalog.json`
@@ -153,6 +155,17 @@ C(Web Worker の中の picoc で実行し、[crunner.ts](src/lib/crunner.ts) で
 - 3秒で打ち切り、Web Worker ごと止めて作り直す
 - `check-tasks.mjs` は、模範解答が正解になることと、`starter` が正解にならないことを、Node の picoc で確かめる
 
+シェルスクリプト(Web Worker の中の just-bash で実行し、[bashrunner.ts](src/lib/bashrunner.ts) で判定):
+
+- just-bash は Vercel Labs の、TypeScript で書かれた bash(npm の `just-bash`、package.json で固定)。ファイルはメモリの中だけにあり、パソコンには触らない。grep、sed、awk、sort、cut、wc など、よく使う命令は入っている。本物の bash との違い: `mapfile`、`trap`、`bc`、gzip は使えない。存在しないフォルダへの `cp file dir/` がエラーにならない。課題と記事ではこれらを使わない
+- 実際に動かす部分は [bashrun-core.js](src/lib/bashrun-core.js) の1か所で、ブラウザ([bashworker.ts](src/lib/bashworker.ts))と `check-tasks.mjs` の両方が使う。実行のたびに、ホーム(`/home/saba`)に練習用のファイル(`SAMPLE_FILES`: `memo.txt`、`scores.csv`、`logs/app.log`、`photos/`)と課題の `files` を置き、利用者のコードを `script.sh` として `bash script.sh 引数…` で動かす。実行後のホームのファイルを集めて返す(空のフォルダは `名前/`)
+- 画面の出力では、標準出力と標準エラーを出た順に混ぜて見せたい。just-bash は2つを別々に返すので、表示用にもう1回、先頭に `exec 2>&1; ` を足して動かし、標準エラーの行を赤くする。判定は1回目(別々に受け取ったほう)で行う
+- `scripts/prepare-justbash.mjs` が `node_modules/just-bash/dist/bundle/browser.js` を `src/lib/justbash.gen.js` に書き出す。そのとき2か所だけ書き換える: (1) リダイレクトやパイプから `read` した日本語が、バイトのまま(latin1)変数に入って化ける不具合を直す(UTF-8 として読めれば読み直す) (2) 先頭の `node:zlib` の import を、呼ぶとエラーになる代わりの関数にする(ブラウザでは読み込めないため)。`npm run dev` / `build` の前と、`check-tasks.mjs` の最初に自動で走る
+- 課題の書き方: `args`(引数の配列)、`stdin`(標準入力)、`files`(課題だけのファイル)、`expectOutput`(標準出力が1行ずつ同じ。行末の空白は無視)、`exitCode`、`expectStderr`(標準エラーに含まれる文字列の配列)、`expectFiles`(パス → 中身。`null` は「ない」、`dir/` は「フォルダがある」)。`runs`(`{ label, args, stdin, files, expectOutput, exitCode, expectStderr, expectFiles }` の配列)で、別の引数・入力でも動くかを続けて確かめる。練習場では、引数と標準入力が課題のままなら、表示用の実行の結果をそのまま判定に使う
+- エラーには `bashHint` が日本語の補足を付ける(fi / done の書き忘れ、`[` のあとの空白、閉じていない引用符、ない命令・ファイルなど)
+- 5秒で打ち切り、Web Worker ごと止めて作り直す。命令の数(2万)、ループの回数(5千)、関数の深さ(50)、出力の大きさにも上限がある
+- `check-tasks.mjs` は、模範解答が課題の引数と `runs` のすべてで正解になることと、`starter` が正解にならないことを、Node の just-bash で確かめる
+
 OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellChecks` で調べる。すべて満たせば正解):
 
 - `cwd`、`exists`、`notExists`、`isDir`、`content: {path, includes|equals}`、`executable`、`notExecutable`、`processGone`、`processExists`、`lastOutputIncludes`、`lastCommandIncludes`
@@ -233,3 +246,4 @@ OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellC
 29. おすすめの順番 — 目的別に3つ(Webサイトを作って公開したい / プログラミングを基礎から / パソコンやサーバーのしくみ)。まとまりをまたいで分野を並べ、それぞれに「なぜこの順か」の一言を付けた。中身は content/routes.json(`check-tasks.mjs` が分野の有無・重複を確かめる)。1つ選ぶと、トップページに「続き: 分野 · レッスン」が出る。終えたレッスン = 記事・クイズ・練習の3ステップすべて(2026-12-20)
 30. sitemap と OGP — `@astrojs/sitemap` で sitemap-index.xml(トップ、おすすめの順番、分野、記事の 135 ページ。クイズ・練習場・設定・検索・復習は入れない。site がいるので SITE を渡したビルドでだけできる)。全ページに description、canonical、OGP(og:title / description / image / url、twitter:card)。カードの画像は1枚(public/og.png)。設定・検索・復習は noindex。robots.txt はドメインの直下(<user>.github.io)にしか置けないので作らない(2026-12-20)
 31. TypeScript 分野 — JavaScript の練習場を広げ、本物の TypeScript 6.0 を Web Worker で動かす(型エラーは日本語、何行目・何文字目と補足付き)。7レッスン(TypeScript とは、基本の型と配列、関数の型、オブジェクトの型、ユニオン型と絞り込み、ジェネリクスと便利な型、非同期と API の型)+ 総合演習「在庫管理の部品を型で守る」。課題37。わざと型エラーを出させる課題(`expectTypeErrors`)もある。「Webを作る」の JavaScript の次に置き、おすすめの順番の「Webサイトを作って公開したい」の最後にも足した(2026-12-20)
+32. シェルスクリプト分野 — 新しい練習場(script.sh を書いて、引数・標準入力を付けて実行。標準エラーは赤、終了コードも出す。ホームのファイルの欄で、できた・変わった・消えたファイルが分かる)。中身は just-bash(TypeScript で書かれた bash、約1.3MB)を Web Worker で動かす。7レッスン(シェルスクリプトとは、変数と引用符、引数と終了コード、条件分岐、繰り返し、関数、テキストを処理する)+ 総合演習「サーバー係の道具箱」。課題39。別の引数でも動くかを `runs` で確かめる課題が多い。「コンピュータのしくみ」の Linux の次に置き、おすすめの順番の「パソコンやサーバーのしくみを知りたい」にも足した(2026-12-20)
