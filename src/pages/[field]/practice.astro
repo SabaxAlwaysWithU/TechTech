@@ -20,6 +20,7 @@ const { field } = Astro.props;
 <Base title={`練習場 — ${field.title} | TechTech`} description={`${field.title}の練習場。課題なしで自由に試せる。`} wide>
   {field.practice === 'html' && <HtmlPractice />}
   {field.practice === 'js' && <JsPractice />}
+  {field.practice === 'ts' && <JsPractice lang="ts" />}
   {field.practice === 'python' && <PyPractice />}
   {field.practice === 'c' && <CPractice />}
   {field.practice === 'bits' && <BitsPractice />}

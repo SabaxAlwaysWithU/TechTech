@@ -1,0 +1,42 @@
+[
+  {
+    "question": "type Product = { name: string; price: number }; のとき、{ name: \"マウス\" } を Product 型の変数に入れるとどうなりますか?",
+    "options": [
+      "price が足りないという型エラーになる",
+      "price が 0 になる",
+      "price が undefined になって入る",
+      "何も起きない"
+    ],
+    "explanation": "型で決めたプロパティが足りないと型エラー(TS2741)です。"
+  },
+  {
+    "question": "あってもなくてもよいプロパティの書き方はどれですか?",
+    "options": [
+      "nickname?: string;",
+      "nickname: string?;",
+      "?nickname: string;",
+      "nickname: maybe string;"
+    ],
+    "explanation": "プロパティ名のあとに ? を付けます。ないときは undefined です。"
+  },
+  {
+    "question": "readonly を付けたプロパティはどうなりますか?",
+    "options": [
+      "あとから代入すると型エラーになる",
+      "読むと型エラーになる",
+      "省略できる",
+      "自動で数になる"
+    ],
+    "explanation": "readonly は読み取り専用です。最初に入れた値を、あとから書き換えられません。"
+  },
+  {
+    "question": "type と interface の違いとして正しいものはどれですか?",
+    "options": [
+      "interface はオブジェクトの型専用、type はユニオン型などにも名前を付けられる",
+      "type はオブジェクトの型に使えない",
+      "interface を使うと JavaScript でも型チェックされる",
+      "違いはまったくない"
+    ],
+    "explanation": "オブジェクトの型ならどちらでもほぼ同じに使えます。type は、ユニオン型など何にでも名前を付けられます。"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "question": "function f(x: string | number) の中で、そのままでは使えないのはどれですか?",
+    "options": [
+      "x.toUpperCase()",
+      "console.log(x)",
+      "\"値: \" + x",
+      "typeof x"
+    ],
+    "explanation": "x が数のときもあるので、文字列にしかない toUpperCase はそのままでは型エラーです。typeof で確かめてから使います。"
+  },
+  {
+    "question": "type Size = \"S\" | \"M\" | \"L\"; のとき、Size 型の変数に入れられる値はどれですか?",
+    "options": [
+      "\"M\"",
+      "\"XL\"",
+      "\"m\"",
+      "3"
+    ],
+    "explanation": "Size は \"S\"、\"M\"、\"L\" の3つだけの型です。小文字の \"m\" も入りません。"
+  },
+  {
+    "question": "const item = items.find(...); の item をすぐに item.price と使うと型エラーになるのはなぜですか?",
+    "options": [
+      "見つからないと undefined が返るから",
+      "find は数を返すから",
+      "find は配列を返すから",
+      "item は readonly だから"
+    ],
+    "explanation": "find は見つからないと undefined を返します。if で undefined でないことを確かめてから使います。"
+  },
+  {
+    "question": "u.address?.city ?? \"未登録\" は、u.address がないとき何になりますか?",
+    "options": [
+      "\"未登録\"",
+      "undefined",
+      "エラーで止まる",
+      "\"\""
+    ],
+    "explanation": "u.address?.city は、address がなければ undefined になり、?? で \"未登録\" に置き換わります。"
+  }
+]

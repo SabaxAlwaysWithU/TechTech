@@ -16,7 +16,7 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 
 ## 今の状態
 
-14分野・105レッスン(SQL 8、HTML/CSS 7、JavaScript 11、OS 6、Linux 6、ネットワーク 9、Git 6、Webアプリの道具 8、Python 12、C 8、コンピュータの中の数 6、アルゴリズム 6、正規表現 6、Webのセキュリティ 6)と、各分野の最後に総合演習(計14)。
+15分野・112レッスン(SQL 8、HTML/CSS 7、JavaScript 11、TypeScript 7、OS 6、Linux 6、ネットワーク 9、Git 6、Webアプリの道具 8、Python 12、C 8、コンピュータの中の数 6、アルゴリズム 6、正規表現 6、Webのセキュリティ 6)と、各分野の最後に総合演習(計15)。
 
 - 2026-11-22 PR #1(ネットワーク図の位置ずれ修正、PR でのビルドチェック)をマージ済み
 - 2026-11-23 `deploy.yml` の Node.js を 22 から 26(LTS、2029年4月までサポート)に上げた
@@ -48,12 +48,14 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 - 2026-12-20 復習ページを追加(`/review/`)。クイズで1問答えるたびに `progress.ts` の `missed`(問題文から作る印、`lib/quizkey.ts`)を付け外しし、正解するまで残す。トップページに「間違えたままの問題が n 問」の入口。それより前に解いたクイズの間違いは記録されていない。クイズの出題は `lib/quiz-runner.ts` で共通、見た目は global.css の `main.quiz`。問題文を書き換えると、その問題の記録は復習ページを開いたときに消える
 - 2026-12-20 おすすめの順番を追加(`/routes/`、`content/routes.json`)。目的別に3つ、まとまりをまたいで分野を並べる。順番の中身と「なぜ」の一言は Claude が考えたもので、ユーザーが見直してよい。選ぶとトップページに「続き」(順番の中で、3ステップを終えていない最初のレッスン)。選んだ順番は localStorage の `route`(進捗の書き出しには入らない)。JavaScript で作る要素の見た目は、範囲付きスタイルが効かないので `:global` か `is:global` にする
 - 2026-12-20 sitemap と OGP を追加。`@astrojs/sitemap`(SITE を渡したビルドでだけ sitemap-index.xml ができる。手元のビルドでは「Skipping」の警告が出るのは正常)。Base.astro の props に `description` / `ogType` / `noindex`。カードの画像は public/og.png(元は scripts/og-image.html、PowerShell からヘッドレス Edge の --screenshot で作る)。Git Bash で `BASE=/TechTech` を渡すとパスに書き換えられるので、BASE 付きのビルドは PowerShell で
+- 2026-12-20 TypeScript 分野を追加(7レッスン + 総合演習「在庫管理の部品を型で守る」、課題37)。練習場は JavaScript のもの(`JsPractice.astro` の `lang="ts"`)で、本物の TypeScript 6.0(JavaScript で書かれた最後の版、約9MB)を Web Worker で動かす。軽い作り物ではなく本物を選んだのはユーザーの判断。`scripts/copy-typescript.mjs` が `public/typescript/` に用意する(git には入れない)。型チェックは `src/lib/ts-core.js` で、check-tasks と共通。わざと型エラーを出させる課題は `expectTypeErrors`。分野の並び順(`order`)は TypeScript を 3 にして、後ろを1つずつずらした
 
 ## 次にやること
 
-- [ ] 分野ごとの画像の残り9枚(network、git、webdev、python、c、numbers、algo、regex、security)。ユーザーが Gemini でピクトグラムを作る(#555555 の単色、白背景、文字・ロゴなし)
+- [ ] 分野ごとの画像の残り10枚(network、git、webdev、python、c、numbers、algo、regex、security、ts)。ユーザーが Gemini でピクトグラムを作る(#555555 の単色、白背景、文字・ロゴなし)
   - Python 分野(python)の画像もまだ。Python のロゴ(2匹のヘビ)は使わない
   - C 分野(c)は、C の公式ロゴのようなものは使わない(例: 半導体チップの上の小さな歯車、など題材を考える)
+  - TypeScript 分野(ts)は、TypeScript の公式ロゴ(青い四角に TS)は使わない(例: 荷物に貼る札・ラベル、など「型」を表す題材を考える)
   - 済み: sql(データベース)、js(`{ }`)、os(CPU チップ)、linux(ターミナル画面)、html(ブラウザの窓とレイアウトの箱)。2026-11-23
   - 変換は `scripts/convert-icon.ps1`(白背景 → 透明、#555555、512×512、余白をそろえる)。出力先は `public/images/fields/<分野>.png`
   - 画像を置くだけで、トップの分野一覧(番号の代わり)と分野ページ(見出しの上)に出る。色は CSS の mask で塗るのでダーク表示でも浮かない(`src/lib/icons.ts`、`.field-icon`)
@@ -61,4 +63,4 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 
 ## いずれやるかもしれないこと
 
-- 新しい分野の候補: TypeScript(JS の練習場を広げる)、シェルスクリプト(疑似ターミナル)、Docker / コンテナ
+- 新しい分野の候補: シェルスクリプト(疑似ターミナル)、Docker / コンテナ

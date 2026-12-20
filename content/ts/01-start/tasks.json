@@ -1,0 +1,64 @@
+[
+  {
+    "id": "fix-assign",
+    "title": "型エラーを直す",
+    "text": "<p>実行すると型エラーになります。<code>price</code> は number なのに、文字列を入れているからです。<code>price</code> に数の <code>1200</code> を入れるように直して、<code>2400</code> が表示されるようにしてください。</p>",
+    "starter": "let price: number = \"1200\";\nconsole.log(price * 2);\n",
+    "answer": "let price: number = 1200;\nconsole.log(price * 2);",
+    "hints": [
+      "\"1200\" は文字列です。\" \" を外すと数になります。",
+      "let price: number = 1200;"
+    ],
+    "expectOutput": [
+      "2400"
+    ]
+  },
+  {
+    "id": "annotate",
+    "title": "型注釈を選ぶ",
+    "text": "<p>2つの変数の型注釈が入れ替わっていて、型エラーになっています。<code>name</code> は文字列なので <code>string</code>、<code>age</code> は数なので <code>number</code> に直して、「<code>さばは3歳です</code>」と出力してください。値は変えません。</p>",
+    "starter": "let name: number = \"さば\";\nlet age: string = 3;\n\nconsole.log(name + \"は\" + age + \"歳です\");\n",
+    "answer": "let name: string = \"さば\";\nlet age: number = 3;\n\nconsole.log(name + \"は\" + age + \"歳です\");",
+    "hints": [
+      "\"さば\" は文字列(string)、3 は数(number)です。",
+      "let name: string = \"さば\"; let age: number = 3;"
+    ],
+    "expectOutput": [
+      "さばは3歳です"
+    ]
+  },
+  {
+    "id": "infer",
+    "title": "推論された型",
+    "text": "<p><code>count</code> には型注釈がありませんが、最初に <code>10</code> を入れたので number と推論されています。2行目の型エラーを、<code>count</code> に数の <code>11</code> を入れるように直してください。</p>",
+    "starter": "let count = 10;\ncount = \"11\";\nconsole.log(count);\n",
+    "answer": "let count = 10;\ncount = 11;\nconsole.log(count);",
+    "hints": [
+      "型注釈を書かなくても、最初の値から型が決まります。count は number です。",
+      "count = 11; と、\" \" を付けずに書きます。"
+    ],
+    "expectOutput": [
+      "11"
+    ]
+  },
+  {
+    "id": "catch-mistake",
+    "title": "間違いを見つけてもらう",
+    "text": "<p>関数 <code>double</code> の引数 <code>n</code> に <code>number</code> の型注釈を付けてください。すると、最後の行の <code>double(\"3\")</code> が型エラー(TS2345)になります。この課題は、その型エラーが出れば正解です。</p><p>今のままでは、引数に型がないという別の型エラー(TS7006)が出ます。</p>",
+    "starter": "function double(n) {\n  return n * 2;\n}\n\nconsole.log(double(21));\ndouble(\"3\");\n",
+    "answer": "function double(n: number) {\n  return n * 2;\n}\n\nconsole.log(double(21));\ndouble(\"3\");",
+    "hints": [
+      "引数の名前のあとに : number と書きます。",
+      "function double(n: number) {"
+    ],
+    "expectTypeErrors": [
+      2345
+    ],
+    "calls": [
+      {
+        "call": "double(21)",
+        "expect": 42
+      }
+    ]
+  }
+]

@@ -1,0 +1,109 @@
+[
+  {
+    "id": "with-tax",
+    "title": "引数と戻り値の型",
+    "text": "<p>税抜き価格を受け取り、10% の消費税を足して小数を切り捨てた税込価格を返す関数 <code>withTax</code> を作ってください。引数の型と戻り値の型は、どちらも <code>number</code> です。</p>",
+    "starter": "function withTax(price) {\n\n}\n\nconsole.log(withTax(1000));\n",
+    "answer": "function withTax(price: number): number {\n  return Math.floor(price * 1.1);\n}\n\nconsole.log(withTax(1000));",
+    "hints": [
+      "function withTax(price: number): number { ... } と、引数と ) のあとに型を書きます。",
+      "return Math.floor(price * 1.1);"
+    ],
+    "calls": [
+      {
+        "call": "withTax(1000)",
+        "expect": 1100
+      },
+      {
+        "call": "withTax(99)",
+        "expect": 108
+      },
+      {
+        "call": "withTax(1980)",
+        "expect": 2178
+      }
+    ]
+  },
+  {
+    "id": "optional",
+    "title": "省略できる引数",
+    "text": "<p>名前と、省略できる敬称を受け取る関数 <code>greet(name: string, title?: string): string</code> を作ってください。敬称がないときは「<code>こんにちは、さばさん</code>」、あるときは「<code>こんにちは、たら先生</code>」のように返します。</p>",
+    "starter": "function greet(name: string, title?: string): string {\n\n}\n\nconsole.log(greet(\"さば\"));\nconsole.log(greet(\"たら\", \"先生\"));\n",
+    "answer": "function greet(name: string, title?: string): string {\n  if (title === undefined) {\n    return \"こんにちは、\" + name + \"さん\";\n  }\n  return \"こんにちは、\" + name + title;\n}\n\nconsole.log(greet(\"さば\"));\nconsole.log(greet(\"たら\", \"先生\"));",
+    "hints": [
+      "省略されたときの title は undefined です。if (title === undefined) で分けます。",
+      "undefined なら \"こんにちは、\" + name + \"さん\"、そうでなければ \"こんにちは、\" + name + title を返します。"
+    ],
+    "calls": [
+      {
+        "call": "greet(\"さば\")",
+        "expect": "こんにちは、さばさん"
+      },
+      {
+        "call": "greet(\"たら\", \"先生\")",
+        "expect": "こんにちは、たら先生"
+      },
+      {
+        "call": "greet(\"あじ\", \"部長\")",
+        "expect": "こんにちは、あじ部長"
+      }
+    ]
+  },
+  {
+    "id": "half",
+    "title": "最後まで return する",
+    "text": "<p>関数 <code>half</code> は、偶数のときは半分を返しますが、奇数のときに何も返さないので型エラー(TS2366)になっています。奇数のときは <code>(n - 1) / 2</code> を返すように直してください。</p>",
+    "starter": "function half(n: number): number {\n  if (n % 2 === 0) {\n    return n / 2;\n  }\n}\n\nconsole.log(half(10));\nconsole.log(half(7));\n",
+    "answer": "function half(n: number): number {\n  if (n % 2 === 0) {\n    return n / 2;\n  }\n  return (n - 1) / 2;\n}\n\nconsole.log(half(10));\nconsole.log(half(7));",
+    "hints": [
+      "if の } のあとに、奇数のときの return を書きます。",
+      "return (n - 1) / 2;"
+    ],
+    "calls": [
+      {
+        "call": "half(10)",
+        "expect": 5
+      },
+      {
+        "call": "half(7)",
+        "expect": 3
+      },
+      {
+        "call": "half(0)",
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "id": "apply-all",
+    "title": "関数を受け取る関数",
+    "text": "<p>数の配列と「数を1つ受け取って数を返す関数」を受け取り、配列の全部の数にその関数を使った結果の配列を返す関数 <code>applyAll</code> を作ってください。2つ目の引数の型は <code>(n: number) =&gt; number</code> です。</p>",
+    "starter": "function applyAll(nums: number[], f) {\n\n}\n\nconsole.log(applyAll([1, 2, 3], (n) => n * 10));\n",
+    "answer": "function applyAll(nums: number[], f: (n: number) => number): number[] {\n  return nums.map(f);\n}\n\nconsole.log(applyAll([1, 2, 3], (n) => n * 10));",
+    "hints": [
+      "引数 f に型を付けます。f: (n: number) => number",
+      "中身は return nums.map(f); です。"
+    ],
+    "calls": [
+      {
+        "call": "applyAll([1, 2, 3], (n) => n * 10)",
+        "expect": [
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "call": "applyAll([5, 8], (n) => n - 1)",
+        "expect": [
+          4,
+          7
+        ]
+      },
+      {
+        "call": "applyAll([], (n) => n)",
+        "expect": []
+      }
+    ]
+  }
+]

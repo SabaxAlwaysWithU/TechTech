@@ -1,0 +1,110 @@
+[
+  {
+    "id": "sum",
+    "title": "配列の合計",
+    "text": "<p>数の配列を受け取り、合計を返す関数 <code>sum(nums: number[]): number</code> を作ってください。空の配列なら <code>0</code> です。</p>",
+    "starter": "function sum(nums: number[]): number {\n\n}\n\nconsole.log(sum([80, 65, 92]));\n",
+    "answer": "function sum(nums: number[]): number {\n  let total = 0;\n  for (const n of nums) {\n    total += n;\n  }\n  return total;\n}\n\nconsole.log(sum([80, 65, 92]));",
+    "hints": [
+      "let total = 0; を用意して、for (const n of nums) で足していきます。",
+      "繰り返しのあとで return total; します。何も返さないと型エラー(TS2355)です。"
+    ],
+    "calls": [
+      {
+        "call": "sum([80, 65, 92])",
+        "expect": 237
+      },
+      {
+        "call": "sum([1, 2, 3, 4])",
+        "expect": 10
+      },
+      {
+        "call": "sum([])",
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "id": "push",
+    "title": "配列に入れる型",
+    "text": "<p><code>scores</code> は数だけが入る配列です。2行目は文字列を入れようとしていて型エラーになります。数の <code>70</code> を入れるように直して、配列の長さ <code>4</code> を表示してください。</p>",
+    "starter": "const scores: number[] = [80, 65, 92];\nscores.push(\"70\");\nconsole.log(scores.length);\n",
+    "answer": "const scores: number[] = [80, 65, 92];\nscores.push(70);\nconsole.log(scores.length);",
+    "hints": [
+      "number[] には数しか入りません。\"70\" は文字列です。",
+      "scores.push(70);"
+    ],
+    "expectOutput": [
+      "4"
+    ]
+  },
+  {
+    "id": "is-adult",
+    "title": "true / false を返す",
+    "text": "<p>年齢を受け取り、18歳以上なら <code>true</code>、そうでなければ <code>false</code> を返す関数 <code>isAdult(age: number): boolean</code> を作ってください。</p>",
+    "starter": "function isAdult(age: number): boolean {\n\n}\n\nconsole.log(isAdult(20));\n",
+    "answer": "function isAdult(age: number): boolean {\n  return age >= 18;\n}\n\nconsole.log(isAdult(20));",
+    "hints": [
+      "「以上」は >= です。比べた結果がそのまま true / false になります。",
+      "return age >= 18;"
+    ],
+    "calls": [
+      {
+        "call": "isAdult(20)",
+        "expect": true
+      },
+      {
+        "call": "isAdult(18)",
+        "expect": true
+      },
+      {
+        "call": "isAdult(17)",
+        "expect": false
+      }
+    ]
+  },
+  {
+    "id": "long-names",
+    "title": "条件に合う名前",
+    "text": "<p>文字列の配列を受け取り、3文字以上の名前だけを、元の順番のまま配列で返す関数 <code>longNames(names: string[]): string[]</code> を作ってください。</p>",
+    "starter": "function longNames(names: string[]): string[] {\n\n}\n\nconsole.log(longNames([\"さば\", \"かつお\", \"たら\", \"まぐろ\"]));\n",
+    "answer": "function longNames(names: string[]): string[] {\n  return names.filter((n) => n.length >= 3);\n}\n\nconsole.log(longNames([\"さば\", \"かつお\", \"たら\", \"まぐろ\"]));",
+    "hints": [
+      "filter で条件に合うものだけを残せます。文字数は n.length です。",
+      "return names.filter((n) => n.length >= 3);"
+    ],
+    "calls": [
+      {
+        "call": "longNames([\"さば\", \"かつお\", \"たら\", \"まぐろ\"])",
+        "expect": [
+          "かつお",
+          "まぐろ"
+        ]
+      },
+      {
+        "call": "longNames([\"あ\", \"いいい\"])",
+        "expect": [
+          "いいい"
+        ]
+      },
+      {
+        "call": "longNames([])",
+        "expect": []
+      }
+    ]
+  },
+  {
+    "id": "empty-array",
+    "title": "空の配列から始める",
+    "text": "<p>空の配列 <code>tags</code> に <code>string[]</code> の型注釈を付けて、<code>\"新着\"</code> と <code>\"セール\"</code> を <code>push</code> で入れてください。最後に <code>tags.join(\"、\")</code> を出力して「<code>新着、セール</code>」と表示します。</p>",
+    "starter": "const tags = [];\n\nconsole.log(tags.join(\"、\"));\n",
+    "answer": "const tags: string[] = [];\ntags.push(\"新着\");\ntags.push(\"セール\");\n\nconsole.log(tags.join(\"、\"));",
+    "hints": [
+      "空の配列から始めるときは、const tags: string[] = []; と型を書きます。",
+      "tags.push(\"新着\"); tags.push(\"セール\"); のあとで join します。"
+    ],
+    "expectOutput": [
+      "新着、セール"
+    ]
+  }
+]

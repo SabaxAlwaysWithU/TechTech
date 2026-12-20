@@ -1,0 +1,42 @@
+[
+  {
+    "question": "async function f(): Promise<number> の Promise<number> は何を表しますか?",
+    "options": [
+      "あとで number が届く Promise を返す",
+      "number を受け取る",
+      "number を何度も返す",
+      "Promise か number のどちらかを返す"
+    ],
+    "explanation": "async 関数は Promise を返します。< > の中は、await したときに届く値の型です。"
+  },
+  {
+    "question": "res.json() の結果の型は何ですか?",
+    "options": [
+      "any",
+      "string",
+      "object",
+      "Response"
+    ],
+    "explanation": "届くまで中身がわからないので any です。受け取る変数に型注釈を付けて、型を貼ります。"
+  },
+  {
+    "question": "const items: Product[] = await res.json(); と書いたとき、正しいものはどれですか?",
+    "options": [
+      "API が本当にその形で返すかは確かめていない",
+      "API の返す形が自動で Product[] に直される",
+      "形が違うと実行時に必ずエラーになる",
+      "型注釈は書けない"
+    ],
+    "explanation": "型は伝票のようなものです。中身が本当にその形かは、API の仕様に合わせて書く人の責任です。"
+  },
+  {
+    "question": "strict の設定で、catch (e) の e の型は何ですか?",
+    "options": [
+      "unknown",
+      "Error",
+      "any",
+      "string"
+    ],
+    "explanation": "throw にはどんな値でも渡せるので、e は unknown です。e instanceof Error で確かめてから e.message を使います。"
+  }
+]

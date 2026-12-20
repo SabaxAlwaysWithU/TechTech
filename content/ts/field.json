@@ -1,0 +1,11 @@
+{
+  "title": "TypeScript",
+  "description": "全7レッスンと総合演習。JavaScript に型を付けて、間違いを動かす前に見つける。型注釈、関数とオブジェクトの型、ユニオン型と絞り込み、ジェネリクス、API から受け取るデータの型。",
+  "group": "web",
+  "order": 3,
+  "practice": "ts",
+  "languages": [
+    "ts",
+    "typescript"
+  ]
+}

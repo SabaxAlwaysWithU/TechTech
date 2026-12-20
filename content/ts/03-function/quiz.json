@@ -1,0 +1,42 @@
+[
+  {
+    "question": "function withTax(price: number): number のうち、戻り値の型はどれですか?",
+    "options": [
+      ") のあとの number",
+      "price のあとの number",
+      "withTax",
+      "price"
+    ],
+    "explanation": "引数の型は名前のあと、戻り値の型は ) のあとに書きます。"
+  },
+  {
+    "question": "値を返さない関数の戻り値の型はどれですか?",
+    "options": [
+      "void",
+      "null",
+      "undefined[]",
+      "never"
+    ],
+    "explanation": "表示するだけで何も返さない関数の戻り値は void です。"
+  },
+  {
+    "question": "function area(w: number, h: number) を area(3) と呼ぶとどうなりますか?",
+    "options": [
+      "引数が足りないという型エラーになる",
+      "h が 0 になる",
+      "h が 3 になる",
+      "NaN が返る"
+    ],
+    "explanation": "TypeScript は引数の数もチェックします(TS2554)。JavaScript なら h が undefined になって NaN が返ります。"
+  },
+  {
+    "question": "function greet(name: string, title?: string) の title について正しいものはどれですか?",
+    "options": [
+      "省略でき、省略されると undefined になる",
+      "必ず渡さなければならない",
+      "省略されると空文字になる",
+      "数も渡せる"
+    ],
+    "explanation": "? を付けた引数は省略できます。省略されたときは undefined なので、型は string または undefined です。"
+  }
+]

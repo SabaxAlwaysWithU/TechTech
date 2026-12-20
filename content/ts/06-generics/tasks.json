@@ -1,0 +1,139 @@
+[
+  {
+    "id": "last",
+    "title": "ジェネリクスの関数",
+    "text": "<p>どんな型の配列でも使える、最後の要素を返す関数 <code>last&lt;T&gt;(items: T[]): T | undefined</code> を作ってください。空の配列なら <code>undefined</code> です。</p>",
+    "starter": "function last<T>(items: T[]): T | undefined {\n\n}\n\nconsole.log(last([10, 20, 30]));\nconsole.log(last([\"さば\", \"たら\"]));\n",
+    "answer": "function last<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\n\nconsole.log(last([10, 20, 30]));\nconsole.log(last([\"さば\", \"たら\"]));",
+    "hints": [
+      "最後の要素の番号は items.length - 1 です。",
+      "return items[items.length - 1]; 空の配列なら items[-1] で undefined になります。"
+    ],
+    "calls": [
+      {
+        "call": "last([10, 20, 30])",
+        "expect": 30
+      },
+      {
+        "call": "last([\"さば\", \"たら\"])",
+        "expect": "たら"
+      },
+      {
+        "call": "last([]) === undefined",
+        "expect": true
+      }
+    ]
+  },
+  {
+    "id": "count",
+    "title": "Record で数える",
+    "text": "<p>商品の一覧を受け取り、カテゴリごとの商品数を <code>Record&lt;string, number&gt;</code> で返す関数 <code>countByCategory</code> を作ってください。キーの順番は、一覧に初めて出てきた順です。</p>",
+    "starter": "type Product = { name: string; category: string; price: number };\n\nfunction countByCategory(items: Product[]): Record<string, number> {\n  const counts: Record<string, number> = {};\n\n  return counts;\n}\n\nconsole.log(countByCategory([\n  { name: \"マウス\", category: \"周辺機器\", price: 2500 },\n  { name: \"USBメモリ\", category: \"記憶装置\", price: 1800 },\n  { name: \"キーボード\", category: \"周辺機器\", price: 6800 },\n]));\n",
+    "answer": "type Product = { name: string; category: string; price: number };\n\nfunction countByCategory(items: Product[]): Record<string, number> {\n  const counts: Record<string, number> = {};\n  for (const p of items) {\n    counts[p.category] = (counts[p.category] ?? 0) + 1;\n  }\n  return counts;\n}\n\nconsole.log(countByCategory([\n  { name: \"マウス\", category: \"周辺機器\", price: 2500 },\n  { name: \"USBメモリ\", category: \"記憶装置\", price: 1800 },\n  { name: \"キーボード\", category: \"周辺機器\", price: 6800 },\n]));",
+    "hints": [
+      "for (const p of items) で1つずつ見て、counts[p.category] を1増やします。",
+      "まだないときは undefined なので、(counts[p.category] ?? 0) + 1 とします。"
+    ],
+    "calls": [
+      {
+        "call": "countByCategory([{ name: \"マウス\", category: \"周辺機器\", price: 2500 }, { name: \"USBメモリ\", category: \"記憶装置\", price: 1800 }, { name: \"キーボード\", category: \"周辺機器\", price: 6800 }])",
+        "expect": {
+          "周辺機器": 2,
+          "記憶装置": 1
+        }
+      },
+      {
+        "call": "countByCategory([])",
+        "expect": {}
+      }
+    ]
+  },
+  {
+    "id": "partial",
+    "title": "Partial で一部だけ変える",
+    "text": "<p>今の設定と、変えたいところだけの設定(<code>Partial&lt;Settings&gt;</code>)を受け取り、変えたあとの新しい設定を返す関数 <code>update</code> を作ってください。元の設定は書き換えません。</p>",
+    "starter": "type Settings = {\n  theme: string;\n  fontSize: number;\n  sound: boolean;\n};\n\nfunction update(now: Settings, change: Partial<Settings>): Settings {\n\n}\n\nconsole.log(update({ theme: \"白\", fontSize: 16, sound: true }, { fontSize: 20 }));\n",
+    "answer": "type Settings = {\n  theme: string;\n  fontSize: number;\n  sound: boolean;\n};\n\nfunction update(now: Settings, change: Partial<Settings>): Settings {\n  return { ...now, ...change };\n}\n\nconsole.log(update({ theme: \"白\", fontSize: 16, sound: true }, { fontSize: 20 }));",
+    "hints": [
+      "{ ...a, ...b } は、a のプロパティを b で上書きした新しいオブジェクトです。",
+      "return { ...now, ...change };"
+    ],
+    "calls": [
+      {
+        "call": "update({ theme: \"白\", fontSize: 16, sound: true }, { fontSize: 20 })",
+        "expect": {
+          "theme": "白",
+          "fontSize": 20,
+          "sound": true
+        }
+      },
+      {
+        "call": "update({ theme: \"白\", fontSize: 16, sound: true }, { theme: \"黒\", sound: false })",
+        "expect": {
+          "theme": "黒",
+          "fontSize": 16,
+          "sound": false
+        }
+      },
+      {
+        "call": "update({ theme: \"白\", fontSize: 16, sound: true }, {})",
+        "expect": {
+          "theme": "白",
+          "fontSize": 16,
+          "sound": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "pick",
+    "title": "Pick で一部だけの型",
+    "text": "<p><code>Product</code> から <code>name</code> と <code>price</code> だけを取り出した型 <code>Summary</code> を <code>Pick</code> で作り、商品を受け取って <code>{ name, price }</code> だけのオブジェクトを返す関数 <code>summarize(p: Product): Summary</code> を作ってください。</p>",
+    "starter": "type Product = { id: number; name: string; price: number; stock: number };\n\n\nfunction summarize(p: Product): Summary {\n\n}\n\nconsole.log(summarize({ id: 4, name: \"マウス\", price: 2500, stock: 40 }));\n",
+    "answer": "type Product = { id: number; name: string; price: number; stock: number };\ntype Summary = Pick<Product, \"name\" | \"price\">;\n\nfunction summarize(p: Product): Summary {\n  return { name: p.name, price: p.price };\n}\n\nconsole.log(summarize({ id: 4, name: \"マウス\", price: 2500, stock: 40 }));",
+    "hints": [
+      "type Summary = Pick<Product, \"name\" | \"price\">; と書きます。",
+      "return { name: p.name, price: p.price };"
+    ],
+    "calls": [
+      {
+        "call": "summarize({ id: 4, name: \"マウス\", price: 2500, stock: 40 })",
+        "expect": {
+          "name": "マウス",
+          "price": 2500
+        }
+      },
+      {
+        "call": "summarize({ id: 12, name: \"LANケーブル\", price: 800, stock: 100 })",
+        "expect": {
+          "name": "LANケーブル",
+          "price": 800
+        }
+      }
+    ]
+  },
+  {
+    "id": "keyof",
+    "title": "keyof でプロパティ名に限る",
+    "text": "<p>関数 <code>show</code> の引数 <code>key</code> が <code>string</code> なので、<code>p[key]</code> が型エラー(TS7053)になっています。<code>key</code> の型を <code>keyof Product</code> にしてください。すると、最後の行の <code>show(mouse, \"color\")</code> が型エラー(TS2345)になります。この課題は、その型エラーが出て、<code>show</code> が正しく動けば正解です。</p>",
+    "starter": "type Product = { name: string; price: number; stock: number };\n\nfunction show(p: Product, key: string): string {\n  return key + \": \" + p[key];\n}\n\nconst mouse: Product = { name: \"マウス\", price: 2500, stock: 40 };\nconsole.log(show(mouse, \"price\"));\nshow(mouse, \"color\");\n",
+    "answer": "type Product = { name: string; price: number; stock: number };\n\nfunction show(p: Product, key: keyof Product): string {\n  return key + \": \" + p[key];\n}\n\nconst mouse: Product = { name: \"マウス\", price: 2500, stock: 40 };\nconsole.log(show(mouse, \"price\"));\nshow(mouse, \"color\");",
+    "hints": [
+      "keyof Product は \"name\" | \"price\" | \"stock\" と同じ型です。",
+      "function show(p: Product, key: keyof Product): string {"
+    ],
+    "expectTypeErrors": [
+      2345
+    ],
+    "calls": [
+      {
+        "call": "show({ name: \"マウス\", price: 2500, stock: 40 }, \"price\")",
+        "expect": "price: 2500"
+      },
+      {
+        "call": "show({ name: \"マウス\", price: 2500, stock: 40 }, \"name\")",
+        "expect": "name: マウス"
+      }
+    ]
+  }
+]

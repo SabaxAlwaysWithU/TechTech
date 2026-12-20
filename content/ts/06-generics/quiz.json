@@ -1,0 +1,42 @@
+[
+  {
+    "question": "function first<T>(items: T[]): T | undefined を first([1, 2, 3]) と呼ぶと、T は何になりますか?",
+    "options": [
+      "number",
+      "string",
+      "any",
+      "T のまま"
+    ],
+    "explanation": "渡した配列が number[] なので、T は number になります。型引数は呼ぶときに決まります。"
+  },
+  {
+    "question": "Record<string, number> はどんな型ですか?",
+    "options": [
+      "キーが文字列、値が数のオブジェクト",
+      "文字列と数の2つだけが入る配列",
+      "文字列か数のどちらか",
+      "数をキーにした配列"
+    ],
+    "explanation": "Record<キーの型, 値の型> です。カテゴリごとの数のような一覧に使います。"
+  },
+  {
+    "question": "Partial<Settings> はどんな型ですか?",
+    "options": [
+      "Settings の全部のプロパティを省略できるようにした型",
+      "Settings のプロパティを1つだけ持つ型",
+      "Settings を readonly にした型",
+      "Settings の配列"
+    ],
+    "explanation": "Partial は全部のプロパティに ? を付けた型です。「変えたいところだけ」を渡すときに便利です。"
+  },
+  {
+    "question": "type P = { name: string; price: number }; のとき、keyof P はどれと同じですか?",
+    "options": [
+      "\"name\" | \"price\"",
+      "string | number",
+      "string",
+      "P[]"
+    ],
+    "explanation": "keyof はプロパティ名を並べたユニオン型です。値の型ではありません。"
+  }
+]

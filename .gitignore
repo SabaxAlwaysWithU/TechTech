@@ -2,4 +2,5 @@ node_modules/
 dist/
 .astro/
 public/pyodide/
+public/typescript/
 src/lib/picoc.gen.js

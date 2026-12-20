@@ -1,0 +1,93 @@
+[
+  {
+    "id": "book",
+    "title": "type でオブジェクトの型を作る",
+    "text": "<p><code>title</code>(文字列)と <code>pages</code>(数)を持つ型 <code>Book</code> を <code>type</code> で作ってください。関数 <code>describe</code> はもう書いてあり、「<code>坊っちゃん(200ページ)</code>」のような文字列を返します。</p>",
+    "starter": "\n\nfunction describe(b: Book): string {\n  return b.title + \"(\" + b.pages + \"ページ)\";\n}\n\nconsole.log(describe({ title: \"坊っちゃん\", pages: 200 }));\n",
+    "answer": "type Book = {\n  title: string;\n  pages: number;\n};\n\nfunction describe(b: Book): string {\n  return b.title + \"(\" + b.pages + \"ページ)\";\n}\n\nconsole.log(describe({ title: \"坊っちゃん\", pages: 200 }));",
+    "hints": [
+      "type Book = { ... }; の中に、プロパティ名: 型; を並べます。",
+      "type Book = { title: string; pages: number; };"
+    ],
+    "calls": [
+      {
+        "call": "describe({ title: \"坊っちゃん\", pages: 200 })",
+        "expect": "坊っちゃん(200ページ)"
+      },
+      {
+        "call": "describe({ title: \"羅生門\", pages: 30 })",
+        "expect": "羅生門(30ページ)"
+      }
+    ]
+  },
+  {
+    "id": "missing",
+    "title": "足りないプロパティ",
+    "text": "<p>2つ目の商品に <code>stock</code> がないので型エラー(TS2741)になっています。キーボードの在庫 <code>25</code> を足して、在庫の合計 <code>65</code> が表示されるようにしてください。</p>",
+    "starter": "type Product = {\n  name: string;\n  price: number;\n  stock: number;\n};\n\nconst items: Product[] = [\n  { name: \"マウス\", price: 2500, stock: 40 },\n  { name: \"キーボード\", price: 6800 },\n];\n\nlet total = 0;\nfor (const p of items) {\n  total += p.stock;\n}\nconsole.log(total);\n",
+    "answer": "type Product = {\n  name: string;\n  price: number;\n  stock: number;\n};\n\nconst items: Product[] = [\n  { name: \"マウス\", price: 2500, stock: 40 },\n  { name: \"キーボード\", price: 6800, stock: 25 },\n];\n\nlet total = 0;\nfor (const p of items) {\n  total += p.stock;\n}\nconsole.log(total);",
+    "hints": [
+      "Product 型には name、price、stock の3つが必要です。",
+      "{ name: \"キーボード\", price: 6800, stock: 25 }"
+    ],
+    "expectOutput": [
+      "65"
+    ]
+  },
+  {
+    "id": "nickname",
+    "title": "省略できるプロパティ",
+    "text": "<p><code>name</code> と、省略できる <code>nickname</code> を持つ型 <code>User</code> があります。ニックネームがあればニックネームを、なければ名前を返す関数 <code>displayName(u: User): string</code> を作ってください。</p>",
+    "starter": "type User = {\n  name: string;\n  nickname?: string;\n};\n\nfunction displayName(u: User): string {\n\n}\n\nconsole.log(displayName({ name: \"佐藤\" }));\nconsole.log(displayName({ name: \"鈴木\", nickname: \"すずちゃん\" }));\n",
+    "answer": "type User = {\n  name: string;\n  nickname?: string;\n};\n\nfunction displayName(u: User): string {\n  if (u.nickname !== undefined) {\n    return u.nickname;\n  }\n  return u.name;\n}\n\nconsole.log(displayName({ name: \"佐藤\" }));\nconsole.log(displayName({ name: \"鈴木\", nickname: \"すずちゃん\" }));",
+    "hints": [
+      "u.nickname は、ないときは undefined です。if (u.nickname !== undefined) で確かめます。",
+      "if の中で return u.nickname;、if のあとで return u.name; です。"
+    ],
+    "calls": [
+      {
+        "call": "displayName({ name: \"佐藤\" })",
+        "expect": "佐藤"
+      },
+      {
+        "call": "displayName({ name: \"鈴木\", nickname: \"すずちゃん\" })",
+        "expect": "すずちゃん"
+      }
+    ]
+  },
+  {
+    "id": "top-score",
+    "title": "interface と配列",
+    "text": "<p><code>interface Score</code> を使って、点数の一覧から最高点の人の名前を返す関数 <code>topName(scores: Score[]): string</code> を作ってください。一覧は1人以上いるものとします。</p>",
+    "starter": "interface Score {\n  name: string;\n  point: number;\n}\n\nfunction topName(scores: Score[]): string {\n\n}\n\nconsole.log(topName([{ name: \"さば\", point: 82 }, { name: \"たら\", point: 95 }, { name: \"あじ\", point: 70 }]));\n",
+    "answer": "interface Score {\n  name: string;\n  point: number;\n}\n\nfunction topName(scores: Score[]): string {\n  let best = scores[0];\n  for (const s of scores) {\n    if (s.point > best.point) {\n      best = s;\n    }\n  }\n  return best.name;\n}\n\nconsole.log(topName([{ name: \"さば\", point: 82 }, { name: \"たら\", point: 95 }, { name: \"あじ\", point: 70 }]));",
+    "hints": [
+      "let best = scores[0]; から始めて、もっと点数の高い人が出てきたら best を入れ替えます。",
+      "最後に return best.name; です。"
+    ],
+    "calls": [
+      {
+        "call": "topName([{ name: \"さば\", point: 82 }, { name: \"たら\", point: 95 }, { name: \"あじ\", point: 70 }])",
+        "expect": "たら"
+      },
+      {
+        "call": "topName([{ name: \"いわし\", point: 60 }])",
+        "expect": "いわし"
+      }
+    ]
+  },
+  {
+    "id": "readonly",
+    "title": "書き換えを禁止する",
+    "text": "<p>型 <code>Member</code> の <code>id</code> に <code>readonly</code> を付けてください。すると、最後の行の <code>m.id = 2;</code> が型エラー(TS2540)になります。この課題は、その型エラーが出れば正解です。</p>",
+    "starter": "type Member = {\n  id: number;\n  name: string;\n};\n\nconst m: Member = { id: 1, name: \"さば\" };\nm.name = \"たら\";\nm.id = 2;\n",
+    "answer": "type Member = {\n  readonly id: number;\n  name: string;\n};\n\nconst m: Member = { id: 1, name: \"さば\" };\nm.name = \"たら\";\nm.id = 2;",
+    "hints": [
+      "プロパティ名の前に readonly と書きます。",
+      "readonly id: number;"
+    ],
+    "expectTypeErrors": [
+      2540
+    ]
+  }
+]

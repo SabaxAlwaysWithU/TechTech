@@ -13,6 +13,21 @@ import { runBitsAnswer, judgeBits, fromString } from '../src/lib/bits-core.js';
 import { judgeRegex } from '../src/lib/regex-core.js';
 import { preparePicoc, generated as picocPath } from './prepare-picoc.mjs';
 import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+import { createTsChecker, libClosure, TS_ROOT_LIB } from '../src/lib/ts-core.js';
+
+/** 練習場と同じ ts-core.js で型チェックする(TypeScript は node_modules のもの。エラーの文は練習場と同じ日本語) */
+let tsCheck = null;
+function checkTs(code) {
+  if (!tsCheck) {
+    const require = createRequire(import.meta.url);
+    const ts = require('typescript');
+    const libDir = join(require.resolve('typescript'), '..');
+    ts.setLocalizedDiagnosticMessages(JSON.parse(readFileSync(join(libDir, 'ja', 'diagnosticMessages.generated.json'), 'utf8')));
+    tsCheck = createTsChecker(ts, libClosure((name) => readFileSync(join(libDir, name), 'utf8'), TS_ROOT_LIB));
+  }
+  return tsCheck(code);
+}
 
 /** 練習場と同じ crun-core.js を、Node の picoc で動かす(初めて使うときに picoc.gen.js を作って読み込む) */
 let picocFactory = null;
@@ -134,8 +149,9 @@ for (const field of readdirSync(root)) {
       if (new Set(quiz.map((q) => q.question)).size !== quiz.length) { console.log('  !! クイズ: 同じ問題文が2つあります'); failures++; }
       console.log(`  クイズ: ${quiz.length}問`);
     }
-    if (existsSync(tasksPath) && (practice === 'js' || practice === 'python')) {
-      // JavaScript / Python: 模範解答を実行し、期待する出力・戻り値と一致するか確かめる
+    if (existsSync(tasksPath) && (practice === 'js' || practice === 'ts' || practice === 'python')) {
+      // JavaScript / TypeScript / Python: 模範解答を実行し、期待する出力・戻り値と一致するか確かめる
+      // TypeScript は先に型チェック: 型エラーなし(expectTypeErrors の課題は、ちょうどその番号)で、starter のままでは正解にならないこと
       const tasks = JSON.parse(readFileSync(tasksPath, 'utf8'));
       for (const t of tasks) {
         if (!t.hints || t.hints.length !== 2) { console.log(`  !! 課題 ${t.id}: ヒントは2つ必要です`); failures++; }
@@ -148,10 +164,29 @@ for (const field of readdirSync(root)) {
           console.log(`  課題 ${t.id}: 画面の判定 ${t.checks?.length ?? 0}件、操作 ${t.actions?.length ?? 0}件(ブラウザで確かめる)`);
           continue;
         }
+        let code = t.answer;
+        if (practice === 'ts') {
+          const r = checkTs(t.answer);
+          const got = [...new Set(r.diagnostics.map((d) => d.code))].sort();
+          const exp = [...new Set(t.expectTypeErrors ?? [])].sort();
+          if (JSON.stringify(got) !== JSON.stringify(exp)) {
+            console.log(`  !! 課題 ${t.id}: 模範解答の型エラーが違います(期待 ${JSON.stringify(exp)})`);
+            for (const d of r.diagnostics) console.log(`     ${d.line}:${d.col} TS${d.code} ${d.message}`);
+            failures++;
+            continue;
+          }
+          if (t.expectTypeErrors && t.starter !== undefined) {
+            const st = checkTs(t.starter);
+            const sc = [...new Set(st.diagnostics.map((d) => d.code))].sort();
+            if (JSON.stringify(sc) === JSON.stringify(exp)) { console.log(`  !! 課題 ${t.id}: starter のままで期待どおりの型エラーになってしまいます`); failures++; continue; }
+          }
+          if (t.expectTypeErrors && !t.expectOutput && !t.calls) { console.log(`  課題 ${t.id}: OK(型エラー ${exp.map((c) => 'TS' + c).join(', ')})`); continue; }
+          code = r.js;
+        }
         if (!t.expectOutput && !t.calls && !t.expectStorage) { console.log(`  !! 課題 ${t.id}: expectOutput か calls か expectStorage が必要です`); failures++; continue; }
         const calls = (t.calls ?? []).map((c) => c.call);
         try {
-          const out = practice === 'python' ? await runPy(t.answer, calls, t.files) : await runJsInVm(t.answer, calls, t.storage);
+          const out = practice === 'python' ? await runPy(code, calls, t.files) : await runJsInVm(code, calls, t.storage);
           if (!out.ok) throw new Error(out.error);
           const logs = out.logs;
           const results = out.results;

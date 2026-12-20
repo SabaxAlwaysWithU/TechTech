@@ -239,6 +239,12 @@ async function runTask(tab, job) {
       await tab.eval(setValue('code-input', code));
       await tab.eval(`document.getElementById('run').click()`);
       break;
+    case 'ts':
+      // TypeScript コンパイラ(約9MB)の読み込みが終わると「実行」が押せるようになる
+      await waitFor(() => tab.eval(`!document.getElementById('run').disabled`), 30000, 'TypeScript の準備');
+      await tab.eval(setValue('code-input', code));
+      await tab.eval(`document.getElementById('run').click()`);
+      break;
     case 'python':
       // Pyodide の読み込みが終わると「実行」が押せるようになる
       await waitFor(() => tab.eval(`!document.getElementById('run').disabled`), 30000, 'Python の準備');
@@ -294,7 +300,7 @@ for (const field of readdirSync(content).sort()) {
       const name = `${field}/${lesson} 課題${i + 1}(${task.id})`;
       const url = `${origin}/${field}/${lesson}/practice/?task=${i + 1}`;
       jobs.push({ kind: 'answer', name, url, practice, task, code: task.answer ?? '' });
-      if (['html', 'js', 'python', 'c'].includes(practice) && task.starter?.trim()) {
+      if (['html', 'js', 'ts', 'python', 'c'].includes(practice) && task.starter?.trim()) {
         jobs.push({ kind: 'starter', name: `${name} の初期状態`, url, practice, task, code: task.starter });
       }
     });
