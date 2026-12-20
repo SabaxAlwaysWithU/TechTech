@@ -30,7 +30,7 @@ const props = {
   nextLabel: next ? `次のレッスン: ${next.title}` : 'レッスン一覧へ',
 };
 ---
-<Base title={`練習 — ${lesson.title}`} wide>
+<Base title={`練習 — ${lesson.title} | TechTech`} description={`「${lesson.title}」の練習場。ブラウザの中で実際に打って確かめる。`} wide>
   <LessonSteps
     lessonId={lesson.id} field={lesson.field} slug={lesson.slug} number={lesson.number} title={lesson.title}
     quizCount={lesson.quiz.length} taskCount={lesson.tasks.length}

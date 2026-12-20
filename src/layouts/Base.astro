@@ -1,8 +1,20 @@
 ---
 import '../styles/global.css';
-interface Props { title: string; wide?: boolean }
-const { title, wide = false } = Astro.props;
+interface Props {
+  title: string;
+  wide?: boolean;
+  description?: string; // 検索結果や SNS のカードに出る説明。なければサイト全体の説明
+  ogType?: 'website' | 'article'; // 記事ページは article
+  noindex?: boolean; // 検索エンジンに載せないページ(設定・検索・復習)
+}
+const { title, wide = false, description, ogType = 'website', noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// SNS のカード(OGP)と検索エンジン向けの情報。site(公開先の URL)はビルドのときの環境変数 SITE。
+// 手元で SITE なしにビルドすると、URL は相対のまま(カードの確認は公開後に)
+const SITE_DESCRIPTION = 'PC の基礎を、ブラウザの中で手を動かして学ぶ。SQL、HTML/CSS、JavaScript、Python、C、Linux、ネットワーク、Git などを、記事・クイズ・練習場の3ステップで。';
+const desc = description ?? SITE_DESCRIPTION;
+const pageUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site ? new URL(`${base}/og.png`, Astro.site).href : `${base}/og.png`;
 // 上のバーは大きな入口だけ。分野やレッスンの一覧はページの中で見せる
 const path = Astro.url.pathname.replace(base, '');
 const nav = [
@@ -17,6 +29,21 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+    <meta property="og:site_name" content="TechTech" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="ja_JP" />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TechTech — PCの基礎を、手を動かして学ぶ。" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <script is:inline>
       try {

@@ -12,6 +12,7 @@
     "check:browser": "node scripts/browser-check.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.4.8",
     "picoc-js": "1.0.12",
     "pyodide": "314.0.7",

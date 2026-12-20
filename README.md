@@ -46,6 +46,7 @@ src/
   lib/quizkey.ts             クイズの問題を見分ける印(問題文から作る。問題文を書き換えると別の問題になる)
   lib/progress.ts            進捗の記録(localStorage)。間違えたままのクイズの問題(missed)もここ。書き出し・読み込み(読み込みは今の進捗に足し合わせる)
   lib/content.ts             コンテンツの読み込み
+public/og.png                SNS でリンクを貼ったときのカードの画像(1200×630)。元は scripts/og-image.html(作り直し方はファイルの先頭)
 public/sql-wasm-browser.wasm sql.js 本体(node_modules/sql.js/dist/ からコピー)
 public/pyodide/              Python 本体(Pyodide)。ビルドのたびに scripts/copy-pyodide.mjs が node_modules からコピーする。git には入れない
 src/lib/picoc.gen.js         C のインタプリタ(picoc-js、MIT)。scripts/prepare-picoc.mjs が node_modules から3か所だけ書き換えて作る。git には入れない
@@ -166,6 +167,7 @@ OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellC
 - HTML、JavaScript、Python の課題は、`starter` のままでは正解にならない
 - `dist/` の全ページをスマホ幅(375px)で開き、横にはみ出さない
 - サイト内検索で、決めた言葉(DNS、ポインタ、主キー)の最初の結果が決めた記事になり、リンク先の記事がある
+- sitemap の URL がすべて実在のページで、ページに OGP の画像がある(sitemap は SITE を渡したビルドでだけできる)
 - おすすめの順番を選ぶと、そのページに最初のレッスンが出て、トップページに同じレッスンへの「続き」が出る
 - クイズでわざと間違えると、トップページと復習ページに出て、復習で正解すると消える(この2つはページをまたいで保存データを使うので、最後に1つのタブだけで行う)
 
@@ -219,3 +221,4 @@ OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellC
 27. サイト内検索 — 上のバーに「検索」。Pagefind(ビルド時に索引を作り、ブラウザの中だけで探す。サーバー不要)で記事の本文 119 ページから探し、題名・分野・一致したところの抜粋・一致の多い見出しへのリンクを出す。検索した言葉は URL の ?q= に残る。索引は約1.6MB で、検索した言葉に必要な分だけ読み込む(2026-12-20)
 28. 復習 — クイズで1問答えるたびに、間違えた問題を進捗の missed に入れ、正解したら外す。`/review/` で全部まとめて、または分野ごとに解き直せる(出題の途中で「記事を読み直す」は新しいタブ)。間違えたままの問題があると、トップページに入口が出る。クイズのページの出題は lib/quiz-runner.ts に移して共通にした。問題は問題文から作る印(lib/quizkey.ts)で見分けるので、`check-tasks.mjs` が同じレッスン内の問題文の重複を止める(2026-12-20)
 29. おすすめの順番 — 目的別に3つ(Webサイトを作って公開したい / プログラミングを基礎から / パソコンやサーバーのしくみ)。まとまりをまたいで分野を並べ、それぞれに「なぜこの順か」の一言を付けた。中身は content/routes.json(`check-tasks.mjs` が分野の有無・重複を確かめる)。1つ選ぶと、トップページに「続き: 分野 · レッスン」が出る。終えたレッスン = 記事・クイズ・練習の3ステップすべて(2026-12-20)
+30. sitemap と OGP — `@astrojs/sitemap` で sitemap-index.xml(トップ、おすすめの順番、分野、記事の 135 ページ。クイズ・練習場・設定・検索・復習は入れない。site がいるので SITE を渡したビルドでだけできる)。全ページに description、canonical、OGP(og:title / description / image / url、twitter:card)。カードの画像は1枚(public/og.png)。設定・検索・復習は noindex。robots.txt はドメインの直下(<user>.github.io)にしか置けないので作らない(2026-12-20)

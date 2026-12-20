@@ -5,6 +5,7 @@
 //   4. サイト内検索(Pagefind)で記事が見つかるか
 //   5. クイズで間違えた問題が復習ページに出て、正解すると消えるか
 //   6. おすすめの順番を選ぶと、トップページに続きのレッスンが出るか
+//   7. sitemap の URL がすべて実在のページか、ページに SNS のカード(OGP)の画像があるか
 //
 // 使い方: npm run build のあと node scripts/browser-check.mjs
 //   BASE    ビルドと同じ base(例: /TechTech)。なければ /
@@ -309,6 +310,7 @@ function pages(dir, rel = '') {
 }
 for (const rel of pages(dist).sort()) jobs.push({ kind: 'mobile', name: `/${rel}`, url: `${origin}/${rel}` });
 jobs.push({ kind: 'review', name: '復習(クイズで間違える → 復習で正解)', url: `${origin}/sql/02-select/quiz/` });
+jobs.push({ kind: 'seo', name: 'sitemap と OGP', url: `${origin}/` });
 jobs.push({ kind: 'route', name: 'おすすめの順番(選ぶ → トップページに続き)', url: `${origin}/routes/` });
 // サイト内検索: 言葉 → 最初に出てきてほしい記事の題名
 for (const [q, title] of [['DNS', 'DNS'], ['ポインタ', 'ポインタ'], ['主キー', 'データベースとは']]) {
@@ -356,6 +358,20 @@ async function check(tab, job) {
     } finally {
       await tab.eval(`window.name = ''`).catch(() => {});
     }
+  }
+  if (job.kind === 'seo') {
+    // OGP の画像が、トップページの meta から開ける
+    await tab.goto(job.url);
+    const img = await tab.eval(`document.querySelector('meta[property="og:image"]')?.content ?? ''`);
+    if (!img) return 'og:image の meta がありません';
+    if (!existsSync(join(dist, 'og.png'))) return 'dist/og.png がありません';
+    // sitemap は site(SITE)を渡したビルドでだけできる。あれば、中の URL がすべて実在のページか
+    if (!existsSync(join(dist, 'sitemap-index.xml'))) return null;
+    const xml = readdirSync(dist).filter((f) => /^sitemap-\d+\.xml$/.test(f)).map((f) => readFileSync(join(dist, f), 'utf8')).join('');
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    if (locs.length < 10) return `sitemap の URL が少なすぎます(${locs.length}件)`;
+    const missing = locs.filter((p) => !p.startsWith(base + '/') || !existsSync(join(dist, decodeURIComponent(p.slice(base.length)), 'index.html')));
+    return missing.length ? `sitemap に、ないページがあります: ${missing.slice(0, 3).join(', ')}` : null;
   }
   if (job.kind === 'route') {
     await tab.viewport(1280);
@@ -435,7 +451,7 @@ await runQueue(selected.filter((j) => !serial.includes(j.kind)), workers);
 await runQueue(selected.filter((j) => serial.includes(j.kind)), 1);
 
 const count = (k) => selected.filter((j) => j.kind === k).length;
-console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件、復習 ${count('review')}件、おすすめの順番 ${count('route')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
+console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件、復習 ${count('review')}件、おすすめの順番 ${count('route')}件、sitemap と OGP ${count('seo')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
 console.log(failures.length ? `${failures.length}件の問題があります` : 'すべてOK');
 ws.close();
 browser.kill();
