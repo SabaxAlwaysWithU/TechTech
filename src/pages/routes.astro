@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRoutes } from '../lib/content';
+import { fieldIcon } from '../lib/icons';
+// おすすめの順番: 目的ごとに、分野をどの順で進めるとよいか(まとまりをまたぐ)。中身は content/routes.json。
+// 1つ選ぶと、トップページに「続き」が出る。
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const routes = await getRoutes();
+---
+<Base title="おすすめの順番 — TechTech">
+  <main class="prose routes-page">
+    <p class="eyebrow muted"><a href={`${base}/`}>レッスン</a> · おすすめの順番</p>
+    <h1>おすすめの順番</h1>
+    <p class="muted">どの分野からでも始められますが、迷ったら目的に合った順番で進めましょう。1つ選ぶと、トップページに「続き」のレッスンが出ます。</p>
+
+    {routes.map((r) => (
+      <section class="route" id={`route-${r.id}`} data-route={r.id} aria-labelledby={`route-title-${r.id}`}>
+        <h2 id={`route-title-${r.id}`}>{r.title}</h2>
+        <p class="muted desc">{r.description}</p>
+        <p class="route-actions">
+          <button type="button" class="btn secondary" data-choose>この順番で進める</button>
+          <span class="chosen" data-chosen hidden>この順番で進めています <button type="button" class="link" data-unchoose>やめる</button></span>
+        </p>
+        <p class="route-next" data-next hidden></p>
+        <ol class="route-steps">
+          {r.steps.map((s, i) => {
+            const icon = fieldIcon(s.field);
+            return (
+              <li data-step={i}>
+                <span class="step-num" aria-hidden="true">{i + 1}</span>
+                <div class="step-body">
+                  <a href={s.href} class="step-title">{s.fieldTitle}</a>
+                  <span class="why">{s.why}</span>
+                  <span class="step-rate muted" data-rate>{s.lessons.length} レッスン</span>
+                </div>
+                {icon && <span class="field-icon" style={`--icon: url("${icon}")`} aria-hidden="true"></span>}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </main>
+
+  <script type="application/json" id="routes-data" set:html={JSON.stringify(routes)} />
+
+  <script>
+    import type { Route } from '../lib/content';
+    import { getChosenRoute, setChosenRoute, routeStatus } from '../lib/routes';
+
+    const routes = JSON.parse(document.getElementById('routes-data')!.textContent!) as Route[];
+
+    function render() {
+      const chosen = getChosenRoute();
+      for (const r of routes) {
+        const sec = document.querySelector<HTMLElement>(`[data-route="${r.id}"]`)!;
+        const st = routeStatus(r);
+        const isChosen = chosen === r.id;
+        sec.classList.toggle('is-chosen', isChosen);
+        sec.querySelector<HTMLElement>('[data-choose]')!.hidden = isChosen;
+        sec.querySelector<HTMLElement>('[data-chosen]')!.hidden = !isChosen;
+        const started = st.completeSteps > 0 || st.steps.some((s) => s.done > 0);
+        // 分野ごとの進み具合
+        r.steps.forEach((s, i) => {
+          const li = sec.querySelector<HTMLElement>(`[data-step="${i}"]`)!;
+          const ss = st.steps[i];
+          li.classList.toggle('complete', ss.complete);
+          li.classList.toggle('current', i === st.current && (started || isChosen));
+          li.querySelector<HTMLElement>('[data-rate]')!.textContent = ss.complete ? `${ss.total} レッスン すべて完了` : `${ss.done}/${ss.total} レッスン完了`;
+        });
+        // 続き(まだ何も始めていない順番では「ここから始める」)
+        const next = sec.querySelector<HTMLElement>('[data-next]')!;
+        next.replaceChildren();
+        if (st.next && (started || isChosen)) {
+          next.append(started ? '続き: ' : '最初のレッスン: ');
+          const a = document.createElement('a');
+          a.href = st.next.href;
+          a.textContent = `${st.next.fieldTitle} · ${st.next.number}. ${st.next.title} →`;
+          next.append(a);
+          next.hidden = false;
+        } else if (!st.next) {
+          next.textContent = 'この順番の分野を、すべて終えました。';
+          next.hidden = false;
+        } else {
+          next.hidden = true;
+        }
+      }
+    }
+
+    for (const sec of document.querySelectorAll<HTMLElement>('[data-route]')) {
+      sec.querySelector('[data-choose]')!.addEventListener('click', () => { setChosenRoute(sec.dataset.route!); render(); });
+      sec.querySelector('[data-unchoose]')!.addEventListener('click', () => { setChosenRoute(null); render(); });
+    }
+    render();
+  </script>
+
+  <style>
+    .eyebrow { font-size: 0.85rem; margin: 0 0 0.5rem; }
+    .eyebrow a { color: var(--muted); text-decoration: none; }
+    .route { margin-top: 2.5rem; padding-top: 0.2rem; }
+    .route h2 { font-size: 1.15rem; margin: 0 0 0.25rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+    .route.is-chosen h2 { border-bottom-color: var(--accent); }
+    .route .desc { font-size: 0.9rem; margin: 0.5rem 0 0.8rem; }
+    .route-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.8rem; }
+    .route-actions .btn { padding: 0.35rem 0.95rem; font-size: 0.85rem; }
+    .route-actions [hidden] { display: none; } /* .btn の display より hidden を優先する */
+    .chosen { font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+    .link { font: inherit; font-size: 0.85rem; font-weight: 400; color: var(--muted); background: none; border: 0; padding: 0 0 0 0.4rem; text-decoration: underline; cursor: pointer; }
+    .route-next { border-left: 4px solid var(--accent); background: var(--surface); padding: 0.6rem 1rem; border-radius: var(--radius-sm); font-size: 0.92rem; margin: 0 0 1rem; }
+    .route-steps { list-style: none; padding: 0; margin: 0; }
+    .route-steps li { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.7rem 0; margin: 0; position: relative; }
+    /* 番号をつなぐ縦の線 */
+    .route-steps li:not(:last-child)::before { content: ''; position: absolute; left: calc(0.9rem - 1px); top: 2.4rem; bottom: -0.3rem; width: 2px; background: var(--line); }
+    .step-num {
+      flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--muted); background: var(--surface); border: 2px solid var(--surface);
+    }
+    .route-steps li.current .step-num { border-color: var(--accent); color: var(--accent); background: var(--bg); font-weight: 600; }
+    .route-steps li.complete .step-num { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+    .route-steps li.complete .step-num { font-size: 0; }
+    .route-steps li.complete .step-num::after { content: '✓'; font-size: 0.85rem; }
+    .step-body { flex: 1; min-width: 0; }
+    .step-title { font-weight: 600; color: var(--fg); text-decoration: none; }
+    .step-title:hover { text-decoration: underline; }
+    .why { display: block; font-size: 0.9rem; margin-top: 0.1rem; }
+    .step-rate { display: block; font-size: 0.8rem; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
+    .route-steps .field-icon { width: 1.8rem; height: 1.8rem; margin-top: 0.1rem; }
+    .route-steps li.complete .field-icon { background-color: var(--accent); }
+  </style>
+</Base>

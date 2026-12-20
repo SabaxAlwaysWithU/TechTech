@@ -4,6 +4,7 @@
 //   3. 全ページをスマホ幅(375px)で開き、横にはみ出していないか
 //   4. サイト内検索(Pagefind)で記事が見つかるか
 //   5. クイズで間違えた問題が復習ページに出て、正解すると消えるか
+//   6. おすすめの順番を選ぶと、トップページに続きのレッスンが出るか
 //
 // 使い方: npm run build のあと node scripts/browser-check.mjs
 //   BASE    ビルドと同じ base(例: /TechTech)。なければ /
@@ -308,6 +309,7 @@ function pages(dir, rel = '') {
 }
 for (const rel of pages(dist).sort()) jobs.push({ kind: 'mobile', name: `/${rel}`, url: `${origin}/${rel}` });
 jobs.push({ kind: 'review', name: '復習(クイズで間違える → 復習で正解)', url: `${origin}/sql/02-select/quiz/` });
+jobs.push({ kind: 'route', name: 'おすすめの順番(選ぶ → トップページに続き)', url: `${origin}/routes/` });
 // サイト内検索: 言葉 → 最初に出てきてほしい記事の題名
 for (const [q, title] of [['DNS', 'DNS'], ['ポインタ', 'ポインタ'], ['主キー', 'データベースとは']]) {
   jobs.push({ kind: 'search', name: `検索「${q}」`, url: `${origin}/search/?q=${encodeURIComponent(q)}`, title });
@@ -350,6 +352,24 @@ async function check(tab, job) {
       await tab.eval(`[...document.querySelectorAll('#review .feedback .btn')].pop().click()`);
       const done = await tab.eval(`document.getElementById('review').textContent`);
       if (!done.includes('もうありません')) return `復習で正解しても、間違えたままの問題が消えません: ${done.slice(0, 80)}`;
+      return null;
+    } finally {
+      await tab.eval(`window.name = ''`).catch(() => {});
+    }
+  }
+  if (job.kind === 'route') {
+    await tab.viewport(1280);
+    await tab.goto(job.url);
+    try {
+      // 最初の順番を選ぶと、最初のレッスンが出る
+      const first = await tab.eval(`(() => { const sec = document.querySelector('[data-route]'); sec.querySelector('[data-choose]').click(); const n = sec.querySelector('[data-next]'); return { title: sec.querySelector('h2').textContent, next: n.hidden ? '' : n.textContent, href: n.querySelector('a')?.getAttribute('href') ?? '', buttonShown: sec.querySelector('[data-choose]').offsetParent !== null }; })()`);
+      if (first.buttonShown) return '順番を選んだあとも「この順番で進める」ボタンが見えています';
+      if (!first.next.includes('最初のレッスン')) return `順番を選んでも「最初のレッスン」が出ません: ${first.next || '(出ていない)'}`;
+      await tab.eval(`window.name = 'keep-storage'`);
+      await tab.goto(`${origin}/`);
+      const top = await tab.eval(`(() => { const n = document.getElementById('route-note'); return { text: n.textContent, href: n.querySelector('.route-body a')?.getAttribute('href') ?? '' }; })()`);
+      if (!top.text.includes(first.title) || !top.text.includes('続き')) return `トップページに選んだ順番の続きが出ません: ${top.text.slice(0, 80)}`;
+      if (top.href !== first.href) return `トップページの続きのリンク(${top.href})が、順番のページ(${first.href})と違います`;
       return null;
     } finally {
       await tab.eval(`window.name = ''`).catch(() => {});
@@ -409,12 +429,13 @@ async function runQueue(queue, tabCount) {
     await tab.close().catch(() => {});
   }));
 }
-// 復習の確認はページをまたいで保存データを使うので、ほかのタブが保存データを消さないよう、最後に1つのタブだけで行う
-await runQueue(selected.filter((j) => j.kind !== 'review'), workers);
-await runQueue(selected.filter((j) => j.kind === 'review'), 1);
+// 復習・おすすめの順番の確認はページをまたいで保存データを使うので、ほかのタブが保存データを消さないよう、最後に1つのタブだけで行う
+const serial = ['review', 'route'];
+await runQueue(selected.filter((j) => !serial.includes(j.kind)), workers);
+await runQueue(selected.filter((j) => serial.includes(j.kind)), 1);
 
 const count = (k) => selected.filter((j) => j.kind === k).length;
-console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件、復習 ${count('review')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
+console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件、復習 ${count('review')}件、おすすめの順番 ${count('route')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
 console.log(failures.length ? `${failures.length}件の問題があります` : 'すべてOK');
 ws.close();
 browser.kill();
