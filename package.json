@@ -6,7 +6,7 @@
     "predev": "node scripts/copy-pyodide.mjs && node scripts/prepare-picoc.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/copy-pyodide.mjs && node scripts/prepare-picoc.mjs",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check:tasks": "node scripts/check-tasks.mjs",
     "check:browser": "node scripts/browser-check.mjs"
@@ -16,5 +16,8 @@
     "picoc-js": "1.0.12",
     "pyodide": "314.0.7",
     "sql.js": "^1.16.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
   }
 }

@@ -44,6 +44,7 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 - 2026-11-24 SQL に 08 SQL インジェクションを追加。課題の `app` でログイン・検索の画面を出し、入力から組み立てた SQL を見せる(`safe` でプレースホルダ)。課題だけの表は `setup`。総合演習は 09-final
 - 2026-12-20 設定ページに進捗の書き出し・読み込みを追加(`techtech-progress-日付.json`。中身は `{ app: "techtech", version: 1, progress }`)。読み込みは上書きせず今の進捗に足し合わせ、`renamed` の引き継ぎもする。メインPCとサブPCで同じ進捗を使える
 - 2026-12-20 サブPCで足した練習場(Python 10〜12、JS 10・11、Webアプリの道具 07・08、SQL 08、C)をメインPCで撮って確かめた。直したこと: スマホ幅で「← 記事に戻る」が2行に折れる(全練習場)、SQL の練習場はスマホ幅で 課題 → 入力欄 → 結果 → 使える表 の順に、見出しの localStorage が大文字になる、C の注意書きが判定の枠にくっつく、課題文や判定の「右の / 左の」(スマホ幅では上下になる)を位置に頼らない言い方に
+- 2026-12-20 サイト内検索を追加(`/search/`、上のバーに「検索」)。Pagefind 1.6 を devDependencies に入れ、`npm run build` が `astro build && pagefind --site dist` になった。索引に入るのは記事ページの `data-pagefind-body`(本文)だけ。結果は JavaScript で作るので、search.astro のスタイルは `.search-page` で範囲を絞った `is:global`。browser-check が「DNS」「ポインタ」「主キー」で最初の結果とリンク先を確かめる
 
 ## 次にやること
 
@@ -57,7 +58,6 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 
 ## いずれやるかもしれないこと
 
-- サイト内検索(Pagefind ならビルド時に索引を作るだけで GitHub Pages でも動く)
 - 間違えたクイズだけを集めて解き直すページ
 - 初心者向けのおすすめの順番(まとまりをまたいだ道順)
 - sitemap と OGP(astro.config.mjs にはまだ integration がない)

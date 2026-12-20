@@ -31,8 +31,11 @@ const stepProps = {
   <LessonSteps {...stepProps} current="article" />
   <main class="prose article" data-lesson={lesson.id} data-practice={practiceHref} data-param={param} data-languages={field.languages.join(',')}>
     <p class="eyebrow muted"><a href={`${base}/${lesson.field}/`}>{field.title}</a> · レッスン{lesson.number}</p>
-    <h1>{lesson.title}</h1>
-    <Content />
+    <!-- サイト内検索(Pagefind)の索引に入れるのは、記事の本文だけ。field は検索結果に出す分野名 -->
+    <div data-pagefind-body data-pagefind-meta={`field:${field.title} · レッスン${lesson.number}`}>
+      <h1>{lesson.title}</h1>
+      <Content />
+    </div>
     <hr />
     <p class="muted">記事を読み終えたら、クイズで確かめましょう。</p>
     <p id="next-steps">

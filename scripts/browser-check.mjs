@@ -2,6 +2,7 @@
 //   1. 全課題の模範解答(tasks.json の answer)を練習場に入れて実行し、「正解です」になるか
 //   2. HTML、JavaScript、Python、C の課題は、初期状態(starter)のままでは正解にならないか
 //   3. 全ページをスマホ幅(375px)で開き、横にはみ出していないか
+//   4. サイト内検索(Pagefind)で記事が見つかるか
 //
 // 使い方: npm run build のあと node scripts/browser-check.mjs
 //   BASE    ビルドと同じ base(例: /TechTech)。なければ /
@@ -305,6 +306,10 @@ function pages(dir, rel = '') {
   return out;
 }
 for (const rel of pages(dist).sort()) jobs.push({ kind: 'mobile', name: `/${rel}`, url: `${origin}/${rel}` });
+// サイト内検索: 言葉 → 最初に出てきてほしい記事の題名
+for (const [q, title] of [['DNS', 'DNS'], ['ポインタ', 'ポインタ'], ['主キー', 'データベースとは']]) {
+  jobs.push({ kind: 'search', name: `検索「${q}」`, url: `${origin}/search/?q=${encodeURIComponent(q)}`, title });
+}
 const selected = jobs.filter((j) => !only.length || only.some((o) => j.name.includes(o)));
 
 // ---- 実行 ----
@@ -320,6 +325,18 @@ async function check(tab, job) {
       return { sw, cw, wide: wide.slice(0, 3).map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '') + ' 「' + (el.innerText || '').trim().slice(0, 30) + '」') };
     })()`);
     return r ? `スマホ幅で横にはみ出しています(ページ幅 ${r.sw}px > 画面 ${r.cw}px): ${r.wide.join(' / ')}` : null;
+  }
+  if (job.kind === 'search') {
+    await tab.viewport(1280);
+    await tab.goto(job.url);
+    let first = '';
+    try { first = await waitFor(() => tab.eval(`document.querySelector('#results > li .title')?.textContent ?? ''`), 10000, '検索結果'); } catch { return `検索結果が出ません: ${await tab.eval(`document.getElementById('status').textContent`)}`; }
+    if (first !== job.title) return `最初の結果が「${job.title}」ではなく「${first}」です`;
+    // 結果のリンクが base 付きで、開ける記事を指しているか
+    const href = await tab.eval(`document.querySelector('#results > li .title').href`);
+    const path = new URL(href).pathname;
+    const file = join(dist, decodeURIComponent(path.slice(base.length)), 'index.html');
+    return path.startsWith(base + '/') && existsSync(file) ? null : `結果のリンク先がありません: ${href}`;
   }
   await tab.viewport(1280);
   const v = await runTask(tab, job);
@@ -361,7 +378,7 @@ await Promise.all(tabs.map(async (firstTab) => {
 }));
 
 const count = (k) => selected.filter((j) => j.kind === k).length;
-console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
+console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
 console.log(failures.length ? `${failures.length}件の問題があります` : 'すべてOK');
 ws.close();
 browser.kill();
