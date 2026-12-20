@@ -3,6 +3,7 @@
 //   2. HTML、JavaScript、Python、C の課題は、初期状態(starter)のままでは正解にならないか
 //   3. 全ページをスマホ幅(375px)で開き、横にはみ出していないか
 //   4. サイト内検索(Pagefind)で記事が見つかるか
+//   5. クイズで間違えた問題が復習ページに出て、正解すると消えるか
 //
 // 使い方: npm run build のあと node scripts/browser-check.mjs
 //   BASE    ビルドと同じ base(例: /TechTech)。なければ /
@@ -125,8 +126,8 @@ async function openTab() {
   const { sessionId } = await cdp('Target.attachToTarget', { targetId, flatten: true });
   const send = (m, p) => cdp(m, p, sessionId);
   await send('Page.enable');
-  // 毎回まっさらな状態で開く(進捗や起動画面の記録を残さない)
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage.clear(); localStorage.setItem('intro', 'off'); sessionStorage.setItem('intro:seen', '1'); } catch (e) {}" });
+  // 毎回まっさらな状態で開く(進捗や起動画面の記録を残さない)。window.name が keep-storage のあいだだけは残す(ページをまたぐ確認用)
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: "try { if (window.name !== 'keep-storage') localStorage.clear(); localStorage.setItem('intro', 'off'); sessionStorage.setItem('intro:seen', '1'); } catch (e) {}" });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   let width = 0;
   const tab = {
@@ -306,6 +307,7 @@ function pages(dir, rel = '') {
   return out;
 }
 for (const rel of pages(dist).sort()) jobs.push({ kind: 'mobile', name: `/${rel}`, url: `${origin}/${rel}` });
+jobs.push({ kind: 'review', name: '復習(クイズで間違える → 復習で正解)', url: `${origin}/sql/02-select/quiz/` });
 // サイト内検索: 言葉 → 最初に出てきてほしい記事の題名
 for (const [q, title] of [['DNS', 'DNS'], ['ポインタ', 'ポインタ'], ['主キー', 'データベースとは']]) {
   jobs.push({ kind: 'search', name: `検索「${q}」`, url: `${origin}/search/?q=${encodeURIComponent(q)}`, title });
@@ -325,6 +327,33 @@ async function check(tab, job) {
       return { sw, cw, wide: wide.slice(0, 3).map((el) => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '') + ' 「' + (el.innerText || '').trim().slice(0, 30) + '」') };
     })()`);
     return r ? `スマホ幅で横にはみ出しています(ページ幅 ${r.sw}px > 画面 ${r.cw}px): ${r.wide.join(' / ')}` : null;
+  }
+  if (job.kind === 'review') {
+    await tab.viewport(1280);
+    await tab.goto(job.url);
+    try {
+      // 1問目でわざと間違える
+      const correct = await tab.eval(`JSON.parse(document.getElementById('quiz-data').textContent).questions[0].options[0]`);
+      await waitFor(() => tab.eval(`document.querySelectorAll('.option').length > 0`), 5000, 'クイズの選択肢');
+      await tab.eval(`[...document.querySelectorAll('.option')].find((b) => b.textContent !== ${js(correct)}).click()`);
+      await tab.eval(`window.name = 'keep-storage'`);
+      // トップページに復習の入口が出る
+      await tab.goto(`${origin}/`);
+      const note = await tab.eval(`(() => { const n = document.getElementById('review-note'); return n && !n.hidden ? n.textContent : ''; })()`);
+      if (!note.includes('1 問')) return `トップページに「間違えたままの問題が 1 問」が出ません: ${note || '(出ていない)'}`;
+      // 復習ページで正解すると消える
+      await tab.goto(`${origin}/review/`);
+      await waitFor(() => tab.eval(`[...document.querySelectorAll('#review .btn')].some((b) => b.textContent.includes('全部解き直す(1問)'))`), 10000, '復習の一覧');
+      await tab.eval(`[...document.querySelectorAll('#review .btn')].find((b) => b.textContent.includes('全部解き直す')).click()`);
+      await waitFor(() => tab.eval(`document.querySelectorAll('#review .option').length > 0`), 5000, '復習の出題');
+      await tab.eval(`[...document.querySelectorAll('#review .option')].find((b) => b.textContent === ${js(correct)}).click()`);
+      await tab.eval(`[...document.querySelectorAll('#review .feedback .btn')].pop().click()`);
+      const done = await tab.eval(`document.getElementById('review').textContent`);
+      if (!done.includes('もうありません')) return `復習で正解しても、間違えたままの問題が消えません: ${done.slice(0, 80)}`;
+      return null;
+    } finally {
+      await tab.eval(`window.name = ''`).catch(() => {});
+    }
   }
   if (job.kind === 'search') {
     await tab.viewport(1280);
@@ -354,31 +383,38 @@ async function check(tab, job) {
 
 const started = Date.now();
 const failures = [];
-let next = 0, done = 0;
-const tabs = await Promise.all(Array.from({ length: Math.min(workers, selected.length) }, openTab));
+let done = 0;
 // 1つの確認は最大2分。固まったり、エラーで確かめられなかったりしたら、タブを作り直して1回だけやり直す
 const limit = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error(`${ms / 1000}秒たっても終わりませんでした`)), ms))]);
-await Promise.all(tabs.map(async (firstTab) => {
-  let tab = firstTab;
-  while (next < selected.length) {
-    const job = selected[next++];
-    let problem;
-    for (let attempt = 1; ; attempt++) {
-      try { problem = await limit(check(tab, job), 120000); break; } catch (e) {
-        try { await limit(tab.close(), 10000); } catch {}
-        tab = await openTab();
-        if (attempt >= 2) { problem = `確かめられませんでした: ${e.message}`; break; }
-        console.log(`  … ${job.name}: ${e.message}。タブを作り直して、もう一度試します`);
+async function runQueue(queue, tabCount) {
+  let next = 0;
+  const tabs = await Promise.all(Array.from({ length: Math.min(tabCount, queue.length) }, openTab));
+  await Promise.all(tabs.map(async (firstTab) => {
+    let tab = firstTab;
+    while (next < queue.length) {
+      const job = queue[next++];
+      let problem;
+      for (let attempt = 1; ; attempt++) {
+        try { problem = await limit(check(tab, job), 120000); break; } catch (e) {
+          try { await limit(tab.close(), 10000); } catch {}
+          tab = await openTab();
+          if (attempt >= 2) { problem = `確かめられませんでした: ${e.message}`; break; }
+          console.log(`  … ${job.name}: ${e.message}。タブを作り直して、もう一度試します`);
+        }
       }
+      done++;
+      if (problem) { failures.push({ job, problem }); console.log(`✗ ${job.name}\n    ${problem}`); }
+      if (done % 50 === 0) console.log(`  … ${done}/${selected.length}`);
     }
-    done++;
-    if (problem) { failures.push({ job, problem }); console.log(`✗ ${job.name}\n    ${problem}`); }
-    if (done % 50 === 0) console.log(`  … ${done}/${selected.length}`);
-  }
-}));
+    await tab.close().catch(() => {});
+  }));
+}
+// 復習の確認はページをまたいで保存データを使うので、ほかのタブが保存データを消さないよう、最後に1つのタブだけで行う
+await runQueue(selected.filter((j) => j.kind !== 'review'), workers);
+await runQueue(selected.filter((j) => j.kind === 'review'), 1);
 
 const count = (k) => selected.filter((j) => j.kind === k).length;
-console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
+console.log(`\n課題 ${count('answer')}件、初期状態 ${count('starter')}件、ページ ${count('mobile')}件、検索 ${count('search')}件、復習 ${count('review')}件を確かめました(${Math.round((Date.now() - started) / 1000)}秒)。`);
 console.log(failures.length ? `${failures.length}件の問題があります` : 'すべてOK');
 ws.close();
 browser.kill();

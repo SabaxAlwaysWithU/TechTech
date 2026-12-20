@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+// 復習: どのレッスンのクイズでも、間違えたままの問題を集めて解き直す。正解すると一覧から消える。
+// 記録は lib/progress.ts の missed(クイズで1問答えるたびに付け外しする)。
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="復習 — TechTech">
+  <main class="prose quiz review" data-base={base}>
+    <p class="eyebrow muted"><a href={`${base}/`}>レッスン</a> · 復習</p>
+    <h1>復習</h1>
+    <div id="review"><p class="muted">読み込み中…</p></div>
+  </main>
+
+  <script>
+    import { getMissed, pruneMissed, recordAnswer } from '../../lib/progress';
+    import { runRound, shuffle, type QuizItem, type ReviewQuestion } from '../../lib/quiz-runner';
+
+    const base = document.querySelector<HTMLElement>('main')!.dataset.base!;
+    const root = document.getElementById('review')!;
+    let all: ReviewQuestion[] = [];
+
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+
+    /** 今、間違えたままの問題(分野の並び順) */
+    function missedItems(): (QuizItem & { fieldId: string; fieldTitle: string })[] {
+      const missed = getMissed();
+      return all
+        .filter((q) => missed[q.lessonId]?.includes(q.key))
+        .map((q) => ({ ...q, source: { label: q.label, href: q.href } }));
+    }
+
+    function showList() {
+      const items = missedItems();
+      root.innerHTML = '';
+      if (!items.length) {
+        root.append(
+          el('p', '', '間違えたままの問題はありません。'),
+          el('p', 'muted', 'レッスンのクイズで間違えた問題は、ここに集まります。正解すると、この一覧から消えます。'),
+        );
+        const back = el('a', 'btn secondary', 'レッスン一覧へ');
+        back.setAttribute('href', `${base}/`);
+        root.append(back);
+        return;
+      }
+      const lead = el('p');
+      lead.append('間違えたままの問題が ', el('strong', '', `${items.length} 問`), ' あります。正解すると、この一覧から消えます。');
+      const start = el('button', 'btn', `全部解き直す(${items.length}問)`) as HTMLButtonElement;
+      start.type = 'button';
+      start.addEventListener('click', () => startRound(shuffle(items)));
+      const actions = el('p', 'actions');
+      actions.append(start);
+      root.append(lead, actions);
+
+      // 分野ごとに
+      const byField = new Map<string, typeof items>();
+      for (const it of items) byField.set(it.fieldId, [...(byField.get(it.fieldId) ?? []), it]);
+      const h = el('h2', '', '分野ごとに解き直す');
+      const ul = el('ul', 'review-fields');
+      for (const list of byField.values()) {
+        const li = el('li');
+        const name = el('span', 'name', list[0].fieldTitle);
+        const lessons = new Set(list.map((x) => x.lessonId)).size;
+        const count = el('span', 'muted count', `${list.length}問(${lessons}レッスン)`);
+        const b = el('button', 'btn secondary', '解き直す') as HTMLButtonElement;
+        b.type = 'button';
+        b.addEventListener('click', () => startRound(shuffle(list)));
+        const text = el('div', 'text');
+        text.append(name, count);
+        li.append(text, b);
+        ul.append(li);
+      }
+      root.append(h, ul);
+    }
+
+    function startRound(items: QuizItem[]) {
+      runRound(root, items, {
+        note: '(復習)',
+        onAnswer: (item, ok) => recordAnswer(item.lessonId, item.key, ok),
+        onFinish: ({ correct, total }) => {
+          root.innerHTML = '';
+          const left = missedItems().length;
+          root.append(
+            el('h2', '', '結果'),
+            el('p', 'score', `${total}問中 ${correct}問 正解`),
+            el('p', 'muted', left ? `間違えたままの問題は、あと ${left} 問です。` : '間違えたままの問題は、もうありません。'),
+          );
+          const actions = el('p', 'actions');
+          const back = el('button', left ? 'btn' : 'btn secondary', left ? '残りを見る' : '復習の一覧へ') as HTMLButtonElement;
+          back.type = 'button';
+          back.addEventListener('click', showList);
+          const home = el('a', 'btn secondary', 'レッスン一覧へ');
+          home.setAttribute('href', `${base}/`);
+          actions.append(back, home);
+          root.append(actions);
+        },
+      });
+    }
+
+    fetch(`${base}/review/questions.json`)
+      .then((res) => res.json())
+      .then((data: ReviewQuestion[]) => {
+        all = data;
+        // 問題文を書き換えた・消した問題の記録は、もう解けないので外す
+        const valid: Record<string, Set<string>> = {};
+        for (const q of all) (valid[q.lessonId] ??= new Set()).add(q.key);
+        pruneMissed(valid);
+        showList();
+      })
+      .catch(() => {
+        root.innerHTML = '<p class="muted">問題を読み込めませんでした。ページを開き直してください。</p>';
+      });
+  </script>
+  <style>
+    .eyebrow { font-size: 0.85rem; margin: 0 0 0.5rem; }
+    .eyebrow a { color: var(--muted); text-decoration: none; }
+  </style>
+  <style is:global>
+    /* 分野ごとの一覧は JavaScript で作るので global(.review の中だけ) */
+    main.review .review-fields { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+    main.review .review-fields li { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 0; margin: 0; border-bottom: 1px solid var(--line); }
+    main.review .review-fields .text { flex: 1; min-width: 0; }
+    main.review .review-fields .name { font-weight: 600; display: block; }
+    main.review .review-fields .count { font-size: 0.85rem; display: block; }
+    main.review .review-fields .btn { flex: none; }
+    main.review .review-fields .btn { padding: 0.35rem 0.9rem; font-size: 0.85rem; }
+  </style>
+</Base>

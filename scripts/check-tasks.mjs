@@ -113,6 +113,8 @@ for (const field of readdirSync(root)) {
         if (q.options.length !== 4) { console.log(`  !! クイズ${i + 1}: 選択肢が4つではありません`); failures++; }
         if (new Set(q.options).size !== 4) { console.log(`  !! クイズ${i + 1}: 選択肢に重複があります`); failures++; }
       }
+      // 復習の記録は問題文で問題を見分ける(lib/quizkey.ts)ので、同じレッスンに同じ問題文があると区別できない
+      if (new Set(quiz.map((q) => q.question)).size !== quiz.length) { console.log('  !! クイズ: 同じ問題文が2つあります'); failures++; }
       console.log(`  クイズ: ${quiz.length}問`);
     }
     if (existsSync(tasksPath) && (practice === 'js' || practice === 'python')) {

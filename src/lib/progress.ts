@@ -6,6 +6,7 @@ export interface LessonProgress {
   quizBest?: number; // 最高正答数
   quizTotal?: number;
   tasks?: Record<string, boolean>; // 課題id → クリア
+  missed?: string[]; // 間違えたままのクイズの問題(lib/quizkey.ts の印)。正解すると消える。復習ページで使う
 }
 
 type Store = Record<string, LessonProgress>; // "sql/02-select" → 進捗
@@ -25,6 +26,8 @@ function merge(a: LessonProgress, b: LessonProgress): LessonProgress {
     ...(a.read || b.read ? { read: true } : {}),
     ...(best >= 0 ? { quizBest: best, quizTotal: b.quizTotal ?? a.quizTotal } : {}),
     ...(a.tasks || b.tasks ? { tasks: { ...a.tasks, ...b.tasks } } : {}),
+    // 間違えた問題は、どちらかに残っていれば残す(もう一度解けば消える)
+    ...(a.missed?.length || b.missed?.length ? { missed: [...new Set([...(a.missed ?? []), ...(b.missed ?? [])])] } : {}),
   };
 }
 
@@ -83,6 +86,39 @@ export function markTaskCleared(lessonId: string, taskId: string) {
   save(s);
 }
 
+/** クイズの1問に答えたことを記録する。間違えたら「間違えたまま」に入れ、正解したら外す */
+export function recordAnswer(lessonId: string, key: string, correct: boolean) {
+  const s = load();
+  const p = s[lessonId] ?? {};
+  const missed = new Set(p.missed ?? []);
+  if (correct) missed.delete(key); else missed.add(key);
+  const { missed: _, ...rest } = p;
+  s[lessonId] = missed.size ? { ...rest, missed: [...missed] } : rest;
+  save(s);
+}
+
+/** 間違えたままの問題。レッスンid → 問題の印 */
+export function getMissed(): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [id, p] of Object.entries(load())) if (p.missed?.length) out[id] = p.missed;
+  return out;
+}
+
+/** 今はもうない問題(問題文を書き換えた・消した)の印を、間違えたままの記録から外す。valid はレッスンid → 今ある問題の印 */
+export function pruneMissed(valid: Record<string, Set<string>>) {
+  const s = load();
+  let changed = false;
+  for (const [id, p] of Object.entries(s)) {
+    if (!p.missed?.length) continue;
+    const keep = p.missed.filter((k) => valid[id]?.has(k));
+    if (keep.length === p.missed.length) continue;
+    const { missed: _, ...rest } = p;
+    s[id] = keep.length ? { ...rest, missed: keep } : rest;
+    changed = true;
+  }
+  if (changed) save(s);
+}
+
 export function resetProgress() {
   try {
     localStorage.removeItem(KEY);
@@ -109,6 +145,10 @@ function clean(v: unknown): LessonProgress | null {
   if (o.tasks && typeof o.tasks === 'object' && !Array.isArray(o.tasks)) {
     const tasks = Object.fromEntries(Object.entries(o.tasks).filter(([, done]) => done === true));
     if (Object.keys(tasks).length) p.tasks = tasks;
+  }
+  if (Array.isArray(o.missed)) {
+    const missed = o.missed.filter((k): k is string => typeof k === 'string' && /^[0-9a-z]{1,8}$/.test(k));
+    if (missed.length) p.missed = [...new Set(missed)];
   }
   return Object.keys(p).length ? p : null;
 }
