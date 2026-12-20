@@ -7,7 +7,7 @@
 ```
 npm install
 npm run dev                   # http://localhost:4321(先に Pyodide を public/pyodide/ にコピーする)
-npm run build                 # dist/ に静的HTMLを出力(同上)
+npm run build                 # dist/ に静的HTMLを出力(同上)。続けて Pagefind が検索の索引を dist/pagefind/ に作る
 npm run preview               # dist/ を確認
 node scripts/check-tasks.mjs  # 全課題の模範解答を実行して確かめる(SQL、JavaScript、Python)、ほかは形を確かめる
 node scripts/browser-check.mjs # ビルド後に、全課題をブラウザで解いて確かめる、全ページのスマホ幅も見る
@@ -34,6 +34,7 @@ src/
     [field]/[lesson]/quiz.astro      クイズ
     [field]/[lesson]/practice.astro  課題付き練習場
     settings.astro                   表示切替、進捗の書き出し・読み込み・リセット
+    search.astro                     サイト内検索(Pagefind。索引に入るのは記事ページの data-pagefind-body の中=記事の本文だけ。npm run dev では索引がないので使えない)
   components/Practice.astro  練習場の画面と動作
   lib/sqldb.ts               sql.js の初期化、実行、エラーの日本語補足
   lib/judge.ts               正誤判定(実行結果の比較)
@@ -158,8 +159,9 @@ OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellC
 - 全課題の `answer` を練習場に入れて実行し、「正解」になる(SQL / HTML / JavaScript / Python / シェル / ネットワーク / 構成のすべて。構成は `picks` の先頭を選ぶ)
 - HTML、JavaScript、Python の課題は、`starter` のままでは正解にならない
 - `dist/` の全ページをスマホ幅(375px)で開き、横にはみ出さない
+- サイト内検索で、決めた言葉(DNS、ポインタ、主キー)の最初の結果が決めた記事になり、リンク先の記事がある
 
-環境変数: `BASE`(ビルドと同じ base)、`CHROME`(ブラウザの場所)、`ONLY`(名前に含む課題・ページだけ。例: `ONLY=js/08`)、`WORKERS`(同時に開くタブ数、既定 4)。
+環境変数: `BASE`(ビルドと同じ base)、`CHROME`(ブラウザの場所)、`ONLY`(名前に含む課題・ページだけ。例: `ONLY=js/08`。カンマ区切りで複数)、`SHOTS`(フォルダを渡すと、模範解答で解いたあとの練習場を PC 幅とスマホ幅で撮って保存する)、`WORKERS`(同時に開くタブ数、既定 4)。
 
 ネットワークの `answer` には、コマンドの行のほかに括弧書きの手順を1行に1つ書ける。読み取れない括弧書きは失敗になる。
 
@@ -206,3 +208,4 @@ OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellC
 24. 正規表現 — 新しい練習場(パターンを打つと一致したところに色、✓ / ✗、取り出し、置き換え)と6レッスン(正規表現とは、くり返し、位置と入力チェック、グループと取り出し、置き換え、実際に使う)+ 総合演習「データ整理の係」。課題31(2026-11-25)
 25. Webのセキュリティ — JavaScript の練習場で6レッスン(安全なWebアプリの考え方、XSS、エスケープ、パスワードの保存、なりすましを防ぐ、秘密の情報の扱い)+ 総合演習「掲示板の安全点検」。XSS の課題は掲示板の画面(課題の page)で、攻撃の書き込みが HTML として動かないことを確かめる。パスワードの課題は練習用の小さなハッシュ関数を使う(本物では bcrypt / Argon2 と記事に明記)。課題27(2026-11-25)
 26. トップページの分野を3つのまとまり(Webを作る / プログラミング / コンピュータのしくみ)に分けた。まとまりは `content/groups.json`、各分野の `field.json` の `group` で決める。分野ページのパンくずにもまとまりを出す(2026-11-30)
+27. サイト内検索 — 上のバーに「検索」。Pagefind(ビルド時に索引を作り、ブラウザの中だけで探す。サーバー不要)で記事の本文 119 ページから探し、題名・分野・一致したところの抜粋・一致の多い見出しへのリンクを出す。検索した言葉は URL の ?q= に残る。索引は約1.6MB で、検索した言葉に必要な分だけ読み込む(2026-12-20)

@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+// サイト内検索。索引は npm run build のあとに Pagefind が dist/pagefind/ に作る(記事の本文だけ。data-pagefind-body)。
+// 検索はブラウザの中だけで動くので、サーバーはいらない。npm run dev では索引がないので使えない。
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="検索 — TechTech">
+  <main class="prose search-page" data-base={base}>
+    <h1>検索</h1>
+    <form id="search-form" role="search" onsubmit="return false">
+      <label for="q" class="visually-hidden">検索する言葉</label>
+      <input id="q" type="search" name="q" placeholder="例: DNS、主キー、ポインタ" autocomplete="off" enterkeyhint="search" />
+    </form>
+    <p id="status" class="muted" role="status">言葉を入れると、全部の記事から探します。</p>
+    <ol id="results" class="results"></ol>
+    <p><button id="more" class="btn secondary" type="button" hidden>もっと見る</button></p>
+  </main>
+
+  <script>
+    const main = document.querySelector<HTMLElement>('main')!;
+    const base = main.dataset.base!;
+    const input = document.getElementById('q') as HTMLInputElement;
+    const status = document.getElementById('status')!;
+    const list = document.getElementById('results')!;
+    const more = document.getElementById('more') as HTMLButtonElement;
+    const PAGE = 10; // 1回に出す件数
+
+    interface SubResult { title: string; url: string; excerpt: string; locations: number[] }
+    interface ResultData { url: string; excerpt: string; meta: { title?: string; field?: string }; sub_results: SubResult[] }
+    interface Pagefind {
+      options(o: Record<string, unknown>): Promise<void>;
+      debouncedSearch(q: string, o?: object, ms?: number): Promise<{ results: { data(): Promise<ResultData> }[] } | null>;
+    }
+
+    let pagefind: Pagefind | null = null;
+    async function load(): Promise<Pagefind | null> {
+      if (pagefind) return pagefind;
+      try {
+        const url = `${base}/pagefind/pagefind.js`;
+        pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+        await pagefind.options({ baseUrl: `${base}/` });
+        return pagefind;
+      } catch {
+        status.textContent = '検索の索引が見つかりません。npm run build のあと、npm run preview で開くと使えます。';
+        return null;
+      }
+    }
+
+    let results: { data(): Promise<ResultData> }[] = [];
+    let shown = 0;
+
+    function li(d: ResultData): HTMLLIElement {
+      const item = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = d.url;
+      a.className = 'title';
+      a.textContent = d.meta.title ?? d.url;
+      item.append(a);
+      if (d.meta.field) {
+        const f = document.createElement('span');
+        f.className = 'field muted';
+        f.textContent = d.meta.field;
+        item.append(f);
+      }
+      // 抜粋は Pagefind が本文をエスケープし、一致したところだけ <mark> で囲んだ HTML
+      const ex = document.createElement('p');
+      ex.className = 'excerpt';
+      ex.innerHTML = d.excerpt;
+      item.append(ex);
+      // 一致がいちばん多い記事の中の見出しを2つまで(ページそのものは除く)。押すとその見出しへ飛ぶ
+      const subs = d.sub_results
+        .filter((s) => s.url.includes('#') && s.locations?.length)
+        .sort((x, y) => y.locations.length - x.locations.length)
+        .slice(0, 2);
+      if (subs.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'subs';
+        for (const s of subs) {
+          const si = document.createElement('li');
+          const sa = document.createElement('a');
+          sa.href = s.url;
+          sa.textContent = s.title;
+          si.append(sa);
+          ul.append(si);
+        }
+        item.append(ul);
+      }
+      return item;
+    }
+
+    async function showMore() {
+      const next = results.slice(shown, shown + PAGE);
+      shown += next.length;
+      const data = await Promise.all(next.map((r) => r.data()));
+      list.append(...data.map(li));
+      more.hidden = shown >= results.length;
+    }
+
+    let seq = 0;
+    async function search(q: string) {
+      const my = ++seq;
+      // 検索した言葉を URL に残す(戻る・共有したときに同じ結果になる)
+      const u = new URL(location.href);
+      if (q) u.searchParams.set('q', q); else u.searchParams.delete('q');
+      history.replaceState(null, '', u);
+      if (!q.trim()) {
+        list.replaceChildren();
+        more.hidden = true;
+        status.textContent = '言葉を入れると、全部の記事から探します。';
+        return;
+      }
+      const pf = await load();
+      if (!pf) return;
+      const r = await pf.debouncedSearch(q, {}, 250);
+      if (r === null || my !== seq) return; // もっと新しい入力がある
+      results = r.results;
+      shown = 0;
+      list.replaceChildren();
+      status.textContent = results.length ? `${results.length} 件の記事が見つかりました。` : '見つかりませんでした。言葉を短くするか、別の言い方で試してください。';
+      await showMore();
+    }
+
+    input.addEventListener('input', () => search(input.value));
+    more.addEventListener('click', showMore);
+    const initial = new URLSearchParams(location.search).get('q');
+    if (initial) { input.value = initial; search(initial); }
+    input.focus();
+  </script>
+  <style is:global>
+    /* 結果は JavaScript で作るので、Astro の範囲付きスタイルが効かない。.search-page で範囲を絞った global にする */
+    .search-page #q {
+      width: 100%; font: inherit; font-size: 1.05rem; padding: 0.7rem 1rem;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--fg);
+    }
+    .search-page #q:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+    .search-page #status { margin-top: 0.6rem; }
+    .search-page .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .search-page .results { list-style: none; padding: 0; margin: 1rem 0 0; }
+    .search-page .results > li { padding: 1rem 0; margin: 0; border-top: 1px solid var(--line); }
+    .search-page .results > li:last-child { border-bottom: 1px solid var(--line); }
+    .search-page .results .title { font-weight: 600; color: var(--fg); text-decoration: none; }
+    .search-page .results .title:hover { text-decoration: underline; }
+    .search-page .results .field { display: block; font-size: 0.8rem; margin-top: 0.15rem; }
+    .search-page .results .excerpt { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--muted); }
+    .search-page .results mark { background: none; color: var(--accent); font-weight: 600; }
+    .search-page .results .subs { list-style: none; padding: 0; margin: 0.4rem 0 0; font-size: 0.85rem; }
+    .search-page .results .subs li { margin: 0.15rem 0; }
+    .search-page .results .subs li::before { content: '# '; color: var(--muted); }
+    .search-page .results .subs a { color: var(--accent); text-decoration: none; }
+    .search-page .results .subs a:hover { text-decoration: underline; }
+  </style>
+</Base>
