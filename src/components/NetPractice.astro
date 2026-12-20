@@ -519,4 +519,7 @@ const pos = Object.fromEntries(nodes.map((n) => [n.id, n]));
   .prompt { color: #7ddba3; white-space: pre; flex: none; }
   #cmd { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; caret-color: #e6e6e6; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 </style>

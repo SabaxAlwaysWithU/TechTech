@@ -6,7 +6,8 @@
 // 使い方: npm run build のあと node scripts/browser-check.mjs
 //   BASE    ビルドと同じ base(例: /TechTech)。なければ /
 //   CHROME  ブラウザの場所。なければ Edge / Chrome / Chromium を探す
-//   ONLY    この文字を含む課題・ページだけ確かめる(例: ONLY=js/08)
+//   ONLY    この文字を含む課題・ページだけ確かめる(例: ONLY=js/08)。カンマで区切ると、どれかを含むもの(例: ONLY="js/10-storage 課題1(,c/01")
+//   SHOTS   フォルダを渡すと、模範解答で解いたあとの練習場を PC 幅(1280px)とスマホ幅(375px)で撮って保存する。見た目を目で確かめる用
 //   WORKERS 同時に開くタブの数(既定 4)
 //
 // ネットワークの模範解答には、コマンドのほかに括弧書きの手順を書ける(1行に1つ):
@@ -15,7 +16,7 @@
 // 読み取れない括弧書きがあれば失敗にする。
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, extname, delimiter } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parseAppAnswer } from '../src/lib/sqlapp-core.js';
@@ -25,7 +26,9 @@ const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const content = join(root, 'content');
 const base = (process.env.BASE || '/').replace(/\/$/, '');
-const only = process.env.ONLY || '';
+const only = (process.env.ONLY || '').split(',').filter(Boolean);
+const shots = process.env.SHOTS || '';
+if (shots) mkdirSync(shots, { recursive: true });
 const workers = Number(process.env.WORKERS) || 4;
 
 if (!existsSync(join(dist, 'index.html'))) {
@@ -140,6 +143,15 @@ async function openTab() {
       await tab.eval('window.__old = true').catch(() => {});
       await send('Page.navigate', { url });
       await waitFor(() => tab.eval('!window.__old && document.readyState === "complete"').catch(() => false), 15000, 'ページの読み込み');
+    },
+    // ページ全体を撮る。画面の外の iframe は描かれないことがあるので、一時的に画面の高さをページの高さまで伸ばして撮る
+    async screenshot(file) {
+      const { cssContentSize: size } = await send('Page.getLayoutMetrics');
+      await send('Emulation.setDeviceMetricsOverride', { width, height: Math.ceil(size.height), deviceScaleFactor: 1, mobile: width < 600 });
+      await sleep(400);
+      const shot = await send('Page.captureScreenshot', { format: 'png' });
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+      writeFileSync(file, Buffer.from(shot.data, 'base64'));
     },
     close: () => cdp('Target.closeTarget', { targetId }),
   };
@@ -293,7 +305,7 @@ function pages(dir, rel = '') {
   return out;
 }
 for (const rel of pages(dist).sort()) jobs.push({ kind: 'mobile', name: `/${rel}`, url: `${origin}/${rel}` });
-const selected = jobs.filter((j) => !only || j.name.includes(only));
+const selected = jobs.filter((j) => !only.length || only.some((o) => j.name.includes(o)));
 
 // ---- 実行 ----
 async function check(tab, job) {
@@ -311,6 +323,14 @@ async function check(tab, job) {
   }
   await tab.viewport(1280);
   const v = await runTask(tab, job);
+  if (shots && job.kind === 'answer') {
+    const base = job.name.replace(/ 課題(\d+).*/, '-$1').replace(/[\/]/g, '_');
+    await sleep(300);
+    await tab.screenshot(join(shots, `${base}-pc.png`));
+    await tab.viewport(375);
+    await sleep(300);
+    await tab.screenshot(join(shots, `${base}-sp.png`));
+  }
   if (job.kind === 'answer') return v.startsWith('正解') ? null : `模範解答で正解になりません: ${v || '(判定が出ません)'}`;
   return v.startsWith('正解') ? '初期状態のままで正解になってしまいます' : null;
 }

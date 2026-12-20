@@ -284,7 +284,7 @@ int main() {
   .verdict { margin-top: 1rem; padding: 0.7rem 1rem; border-left: 4px solid var(--line); background: var(--surface); font-weight: 600; border-radius: var(--radius-sm); }
   .verdict.correct { border-left-color: var(--accent); color: var(--accent); }
   .verdict.wrong { border-left-color: var(--error); }
-  .note { margin-top: 2rem; font-size: 0.8rem; }
+  .task .note { margin-top: 2rem; font-size: 0.8rem; } /* .task p の margin より強くする */
   .label { display: block; font-size: 0.85rem; color: var(--muted); margin: 0 0 0.4rem; font-weight: 600; }
   textarea {
     width: 100%; min-height: 16rem; font-family: var(--mono); font-size: 0.95rem; line-height: 1.6;
@@ -304,4 +304,7 @@ int main() {
   .console :global(.err .raw) { color: var(--muted); font-size: 0.85rem; }
   .console :global(.exit) { color: var(--muted); margin-top: 0.4rem; font-size: 0.85rem; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 </style>

@@ -2,7 +2,7 @@
   {
     "id": "wrong-gateway",
     "title": "外にだけ出られない",
-    "text": "<p>PC の設定が手動になっていて、どこかが間違っています。<code>ping 192.168.1.1</code> と <code>ping 8.8.8.8</code> を打ち比べて、どの欄が悪いかを考え、左の設定画面で直してください。</p><p>直せたら <code>curl http://example.com/</code> でページが取れるはずです。</p>",
+    "text": "<p>PC の設定が手動になっていて、どこかが間違っています。<code>ping 192.168.1.1</code> と <code>ping 8.8.8.8</code> を打ち比べて、どの欄が悪いかを考え、設定画面で直してください。</p><p>直せたら <code>curl http://example.com/</code> でページが取れるはずです。</p>",
     "netConfig": { "dhcp": false, "ip": "192.168.1.10", "mask": "255.255.255.0", "gateway": "192.168.1.254", "dns": "8.8.8.8" },
     "answer": "ping 192.168.1.1\nping 8.8.8.8\n(設定画面: 手動 ip=192.168.1.10 mask=255.255.255.0 gateway=192.168.1.1 dns=8.8.8.8)\ncurl http://example.com/",
     "hints": [

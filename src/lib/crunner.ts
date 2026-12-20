@@ -78,7 +78,7 @@ function compareLines(got: string[], expected: string[], where: string): string 
  * tests は、利用者の main を取り除いて確かめ用の main に差し替えたコードを1つずつ実行して比べる(関数の課題)
  */
 export async function judgeC(code: string, out: COutcome, expectOutput?: string[], tests?: CTest[]): Promise<CJudgement> {
-  if (!out.ok) return { correct: false, message: out.timeout ? out.hint! : 'エラーになりました。右の出力を確認してください。' };
+  if (!out.ok) return { correct: false, message: out.timeout ? out.hint! : 'エラーになりました。出力を確認してください。' };
   if (expectOutput) {
     const bad = compareLines(out.logs, expectOutput, '');
     if (bad) return { correct: false, message: bad };

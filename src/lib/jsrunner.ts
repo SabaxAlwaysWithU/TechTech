@@ -212,7 +212,7 @@ function show(v: unknown): string {
 
 /** 実行結果を課題の期待値と比べる。expectStorage は localStorage のキー → 値(null は「ない」) */
 export function judgeJs(out: RunOutcome, expectOutput?: string[], calls?: JsCall[], checks?: HtmlCheck[], expectStorage?: Record<string, string | null>): JsJudgement {
-  if (!out.ok) return { correct: false, message: out.timeout ? out.hint! : 'エラーになりました。右の出力を確認してください。' };
+  if (!out.ok) return { correct: false, message: out.timeout ? out.hint! : 'エラーになりました。出力を確認してください。' };
   if (checks) {
     if (!out.dom) return { correct: false, message: '画面を調べられませんでした。もう一度実行してください。' };
     if (!out.dom.correct) return { correct: false, message: out.dom.message };
