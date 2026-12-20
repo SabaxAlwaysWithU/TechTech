@@ -22,6 +22,7 @@ const practices = [...new Set(fields.map((f) => f.practice))];
   <main class="prose">
     <h1>レッスン</h1>
     <p class="muted">分野を選んでください。どの分野も「記事を読む → クイズに答える → 練習場で打つ」の3ステップで進みます。</p>
+    <p class="review-note" id="review-note" hidden>クイズで間違えたままの問題が <strong id="review-count"></strong> あります。<a href={`${base}/review/`}>復習する →</a></p>
     {groups.map((g) => (
       <section class="group" aria-labelledby={`group-${g.id}`}>
         <h2 id={`group-${g.id}`}>{g.title}</h2>
@@ -46,7 +47,13 @@ const practices = [...new Set(fields.map((f) => f.practice))];
   </main>
 
   <script>
-    import { getProgress, lessonScore } from '../lib/progress';
+    import { getProgress, lessonScore, getMissed } from '../lib/progress';
+    // 間違えたままのクイズがあれば、復習への入口を出す
+    const missedCount = Object.values(getMissed()).reduce((n, keys) => n + keys.length, 0);
+    if (missedCount) {
+      document.getElementById('review-count')!.textContent = `${missedCount} 問`;
+      document.getElementById('review-note')!.hidden = false;
+    }
     for (const li of document.querySelectorAll<HTMLElement>('[data-field]')) {
       const lessons = JSON.parse(li.dataset.field!) as { id: string; quiz: number; tasks: number }[];
       let done = 0;
@@ -60,6 +67,8 @@ const practices = [...new Set(fields.map((f) => f.practice))];
     }
   </script>
   <style>
+    .review-note { border-left: 4px solid var(--accent); background: var(--surface); padding: 0.7rem 1rem; border-radius: var(--radius-sm); font-size: 0.95rem; }
+    .review-note a { white-space: nowrap; }
     .group { margin-top: 2.5rem; }
     .group h2 { font-size: 1.15rem; margin: 0 0 0.25rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
     .group-desc { font-size: 0.9rem; margin: 0.5rem 0 1rem; }

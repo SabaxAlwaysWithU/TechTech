@@ -45,6 +45,7 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 - 2026-12-20 設定ページに進捗の書き出し・読み込みを追加(`techtech-progress-日付.json`。中身は `{ app: "techtech", version: 1, progress }`)。読み込みは上書きせず今の進捗に足し合わせ、`renamed` の引き継ぎもする。メインPCとサブPCで同じ進捗を使える
 - 2026-12-20 サブPCで足した練習場(Python 10〜12、JS 10・11、Webアプリの道具 07・08、SQL 08、C)をメインPCで撮って確かめた。直したこと: スマホ幅で「← 記事に戻る」が2行に折れる(全練習場)、SQL の練習場はスマホ幅で 課題 → 入力欄 → 結果 → 使える表 の順に、見出しの localStorage が大文字になる、C の注意書きが判定の枠にくっつく、課題文や判定の「右の / 左の」(スマホ幅では上下になる)を位置に頼らない言い方に
 - 2026-12-20 サイト内検索を追加(`/search/`、上のバーに「検索」)。Pagefind 1.6 を devDependencies に入れ、`npm run build` が `astro build && pagefind --site dist` になった。索引に入るのは記事ページの `data-pagefind-body`(本文)だけ。結果は JavaScript で作るので、search.astro のスタイルは `.search-page` で範囲を絞った `is:global`。browser-check が「DNS」「ポインタ」「主キー」で最初の結果とリンク先を確かめる
+- 2026-12-20 復習ページを追加(`/review/`)。クイズで1問答えるたびに `progress.ts` の `missed`(問題文から作る印、`lib/quizkey.ts`)を付け外しし、正解するまで残す。トップページに「間違えたままの問題が n 問」の入口。それより前に解いたクイズの間違いは記録されていない。クイズの出題は `lib/quiz-runner.ts` で共通、見た目は global.css の `main.quiz`。問題文を書き換えると、その問題の記録は復習ページを開いたときに消える
 
 ## 次にやること
 
@@ -58,7 +59,6 @@ Claude Code がこのリポジトリで作業するときに最初に読むメ�
 
 ## いずれやるかもしれないこと
 
-- 間違えたクイズだけを集めて解き直すページ
 - 初心者向けのおすすめの順番(まとまりをまたいだ道順)
 - sitemap と OGP(astro.config.mjs にはまだ integration がない)
 - 新しい分野の候補: TypeScript(JS の練習場を広げる)、シェルスクリプト(疑似ターミナル)、Docker / コンテナ
