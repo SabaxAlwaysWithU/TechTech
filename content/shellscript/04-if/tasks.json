@@ -1,0 +1,202 @@
+[
+  {
+    "id": "even",
+    "title": "偶数か奇数か",
+    "text": "<p>引数の数が偶数なら <code>偶数</code>、奇数なら <code>奇数</code> と表示してください。2で割った余りは <code>$(( $1 % 2 ))</code> で求められます。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nif [ $(( $1 % 2 )) -eq 0 ]; then\n  echo \"偶数\"\nelse\n  echo \"奇数\"\nfi\n",
+    "hints": [
+      "if [ $(( $1 % 2 )) -eq 0 ]; then … else … fi の形です。",
+      "余りが 0 なら echo \"偶数\"、else のあとに echo \"奇数\"。[ ] の内側の空白を忘れずに。"
+    ],
+    "args": [
+      "4"
+    ],
+    "expectOutput": [
+      "偶数"
+    ],
+    "runs": [
+      {
+        "label": "引数「7」",
+        "args": [
+          "7"
+        ],
+        "expectOutput": [
+          "奇数"
+        ]
+      },
+      {
+        "label": "引数「0」",
+        "args": [
+          "0"
+        ],
+        "expectOutput": [
+          "偶数"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grade",
+    "title": "点数で分ける",
+    "text": "<p>引数の点数が 80 以上なら <code>A</code>、60 以上なら <code>B</code>、それより下なら <code>C</code> と表示してください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nif [ \"$1\" -ge 80 ]; then\n  echo \"A\"\nelif [ \"$1\" -ge 60 ]; then\n  echo \"B\"\nelse\n  echo \"C\"\nfi\n",
+    "hints": [
+      "「以上」は -ge です。条件が3つなので elif を使います。",
+      "if [ \"$1\" -ge 80 ]; then echo \"A\"; elif [ \"$1\" -ge 60 ]; then echo \"B\"; else echo \"C\"; fi"
+    ],
+    "args": [
+      "82"
+    ],
+    "expectOutput": [
+      "A"
+    ],
+    "runs": [
+      {
+        "label": "引数「60」",
+        "args": [
+          "60"
+        ],
+        "expectOutput": [
+          "B"
+        ]
+      },
+      {
+        "label": "引数「59」",
+        "args": [
+          "59"
+        ],
+        "expectOutput": [
+          "C"
+        ]
+      },
+      {
+        "label": "引数「80」",
+        "args": [
+          "80"
+        ],
+        "expectOutput": [
+          "A"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "usage",
+    "title": "引数を確かめる",
+    "text": "<p>引数のファイルの行数を <code>memo.txt は 1 行です</code> の形で表示するスクリプトです。次の2つの確かめを足してください。</p><ul><li>引数がないときは、<code>使い方: script.sh ファイル名</code> をエラーの出力(<code>&gt;&amp;2</code>)に出して、終了コード 1 で終わる</li><li>ファイルがないときは、<code>nothing.txt はありません</code> のようにエラーの出力に出して、終了コード 2 で終わる</li></ul>",
+    "starter": "#!/bin/bash\necho \"$1 は $(wc -l < \"$1\") 行です\"\n",
+    "answer": "#!/bin/bash\nif [ $# -eq 0 ]; then\n  echo \"使い方: script.sh ファイル名\" >&2\n  exit 1\nfi\nif [ ! -f \"$1\" ]; then\n  echo \"$1 はありません\" >&2\n  exit 2\nfi\necho \"$1 は $(wc -l < \"$1\") 行です\"\n",
+    "hints": [
+      "引数の数は $#、ファイルがあるかは [ -f \"$1\" ] で調べます。「ない」なら [ ! -f \"$1\" ]。",
+      "if [ $# -eq 0 ]; then echo \"使い方: …\" >&2; exit 1; fi のあとに、同じ形でファイルの確かめを書きます。"
+    ],
+    "args": [
+      "memo.txt"
+    ],
+    "expectOutput": [
+      "memo.txt は 1 行です"
+    ],
+    "exitCode": 0,
+    "runs": [
+      {
+        "label": "引数なし",
+        "args": [],
+        "expectOutput": [],
+        "exitCode": 1,
+        "expectStderr": true
+      },
+      {
+        "label": "引数「nothing.txt」",
+        "args": [
+          "nothing.txt"
+        ],
+        "expectOutput": [],
+        "exitCode": 2,
+        "expectStderr": true
+      },
+      {
+        "label": "引数「scores.csv」",
+        "args": [
+          "scores.csv"
+        ],
+        "expectOutput": [
+          "scores.csv は 5 行です"
+        ],
+        "exitCode": 0
+      }
+    ]
+  },
+  {
+    "id": "grep-q",
+    "title": "コマンドの結果で分ける",
+    "text": "<p><code>logs/app.log</code> に <code>ERROR</code> を含む行があれば <code>エラーがあります</code>、なければ <code>エラーはありません</code> と表示してください。判定では、エラーのないログでも確かめます。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nif grep -q ERROR logs/app.log; then\n  echo \"エラーがあります\"\nelse\n  echo \"エラーはありません\"\nfi\n",
+    "hints": [
+      "grep -q は、見つかったかどうかを終了コードだけで返します。if のうしろにそのまま書けます。",
+      "if grep -q ERROR logs/app.log; then echo \"エラーがあります\"; else echo \"エラーはありません\"; fi"
+    ],
+    "expectOutput": [
+      "エラーがあります"
+    ],
+    "runs": [
+      {
+        "label": "エラーのないログ",
+        "files": {
+          "logs/app.log": "2026-12-02 08:00:00 INFO サーバーを起動しました\n2026-12-02 08:10:00 INFO ログイン: aji\n2026-12-02 08:20:00 WARN 応答が遅れています(1.8秒)\n2026-12-02 08:30:00 WARN 応答が遅れています(3.0秒)\n2026-12-02 08:40:00 INFO ログイン: saba\n2026-12-02 08:50:00 INFO ログイン: aji\n"
+        },
+        "expectOutput": [
+          "エラーはありません"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "case",
+    "title": "ファイルの種類",
+    "text": "<p>引数のファイル名の終わりで、種類を表示してください。</p><ul><li><code>.jpg</code> か <code>.png</code> なら <code>画像</code></li><li><code>.txt</code> なら <code>テキスト</code></li><li>それ以外は <code>その他</code></li></ul>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ncase \"$1\" in\n  *.jpg|*.png)\n    echo \"画像\"\n    ;;\n  *.txt)\n    echo \"テキスト\"\n    ;;\n  *)\n    echo \"その他\"\n    ;;\nesac\n",
+    "hints": [
+      "case \"$1\" in … esac。*.jpg|*.png) のように、| で「または」を書けます。",
+      "最後に *) でどれにも当てはまらないとき。それぞれの終わりに ;; を書きます。"
+    ],
+    "args": [
+      "cat.png"
+    ],
+    "expectOutput": [
+      "画像"
+    ],
+    "runs": [
+      {
+        "label": "引数「memo.txt」",
+        "args": [
+          "memo.txt"
+        ],
+        "expectOutput": [
+          "テキスト"
+        ]
+      },
+      {
+        "label": "引数「IMG_0001.jpg」",
+        "args": [
+          "IMG_0001.jpg"
+        ],
+        "expectOutput": [
+          "画像"
+        ]
+      },
+      {
+        "label": "引数「scores.csv」",
+        "args": [
+          "scores.csv"
+        ],
+        "expectOutput": [
+          "その他"
+        ]
+      }
+    ]
+  }
+]

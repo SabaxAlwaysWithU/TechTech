@@ -1,0 +1,97 @@
+[
+  {
+    "id": "vars",
+    "title": "変数を使う",
+    "text": "<p>変数 <code>name</code> に <code>さば</code>、<code>age</code> に <code>3</code> を入れ、変数を使って <code>さばは3歳です</code> と表示してください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nname=\"さば\"\nage=3\necho \"${name}は${age}歳です\"\n",
+    "hints": [
+      "名前=値 で入れます。= の前後に空白を入れません。うしろに文字が続く変数は ${name} と書きます。",
+      "name=\"さば\"、age=3 のあと echo \"${name}は${age}歳です\""
+    ],
+    "expectOutput": [
+      "さばは3歳です"
+    ]
+  },
+  {
+    "id": "assign-space",
+    "title": "= の前後の空白",
+    "text": "<p>このスクリプトは <code>command not found</code> のエラーになり、あいさつが表示されません。変数への入れ方を直して <code>やあ、さばさん</code> と表示されるようにしてください。</p>",
+    "starter": "#!/bin/bash\ngreeting = \"やあ\"\nname = \"さば\"\necho \"${greeting}、${name}さん\"\n",
+    "answer": "#!/bin/bash\ngreeting=\"やあ\"\nname=\"さば\"\necho \"${greeting}、${name}さん\"\n",
+    "hints": [
+      "変数に入れるときは、= の前後に空白を入れてはいけません。",
+      "greeting=\"やあ\" と name=\"さば\" に直します。"
+    ],
+    "expectOutput": [
+      "やあ、さばさん"
+    ]
+  },
+  {
+    "id": "quotes",
+    "title": "\" \" と ' '",
+    "text": "<p><code>こんにちは、さばさん</code> と表示したいのに、<code>$name</code> がそのまま出てしまいます。引用符を直してください。</p>",
+    "starter": "#!/bin/bash\nname=\"さば\"\necho 'こんにちは、${name}さん'\n",
+    "answer": "#!/bin/bash\nname=\"さば\"\necho \"こんにちは、${name}さん\"\n",
+    "hints": [
+      "' ' の中では、変数が置き換わりません。",
+      "' ' を \" \" に変えます。"
+    ],
+    "expectOutput": [
+      "こんにちは、さばさん"
+    ]
+  },
+  {
+    "id": "count",
+    "title": "コマンドの結果を使う",
+    "text": "<p><code>scores.csv</code> は1行目が見出しで、2行目から1人1行です。<code>wc -l &lt; scores.csv</code> で行数を数え、見出しの1行を引いて <code>人数: 4人</code> と表示してください。判定では、人数の違う scores.csv でも確かめます。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nlines=$(wc -l < scores.csv)\necho \"人数: $((lines - 1))人\"\n",
+    "hints": [
+      "lines=$(wc -l < scores.csv) で行数を変数に入れます。",
+      "計算は $((lines - 1))。echo \"人数: $((lines - 1))人\""
+    ],
+    "expectOutput": [
+      "人数: 4人"
+    ],
+    "runs": [
+      {
+        "label": "2人の scores.csv",
+        "files": {
+          "scores.csv": "name,score\nかつお,64\nぶり,88\n"
+        },
+        "expectOutput": [
+          "人数: 2人"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tax",
+    "title": "計算する",
+    "text": "<p><code>price.txt</code> に税抜きの価格が書いてあります。中身を変数に入れ、10% の消費税を足した価格を <code>税込: 1320円</code> の形で表示してください。小数は切り捨てます(<code>$(( ))</code> の割り算は自動で切り捨て)。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nprice=$(cat price.txt)\necho \"税込: $((price * 110 / 100))円\"\n",
+    "hints": [
+      "price=$(cat price.txt) で中身を変数に入れます。",
+      "税込は price * 110 / 100。echo \"税込: $((price * 110 / 100))円\""
+    ],
+    "files": {
+      "price.txt": "1200\n"
+    },
+    "expectOutput": [
+      "税込: 1320円"
+    ],
+    "runs": [
+      {
+        "label": "価格 980円",
+        "files": {
+          "price.txt": "980\n"
+        },
+        "expectOutput": [
+          "税込: 1078円"
+        ]
+      }
+    ]
+  }
+]

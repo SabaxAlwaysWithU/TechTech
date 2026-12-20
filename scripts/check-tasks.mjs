@@ -15,6 +15,35 @@ import { preparePicoc, generated as picocPath } from './prepare-picoc.mjs';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { createTsChecker, libClosure, TS_ROOT_LIB } from '../src/lib/ts-core.js';
+import { runBash, toLines } from '../src/lib/bashrun-core.js';
+import { prepareJustBash, generated as justBashPath } from './prepare-justbash.mjs';
+
+/** 練習場と同じ bashrun-core.js を、Node で just-bash(justbash.gen.js)を使って動かす */
+let BashClass = null;
+async function runSh(job) {
+  if (!BashClass) {
+    prepareJustBash();
+    BashClass = (await import(pathToFileURL(justBashPath).href)).Bash;
+  }
+  return runBash(BashClass, job);
+}
+/** シェルスクリプトの判定(bashrunner.ts の compareRun と同じ比べ方)。合っていれば null、違えば理由 */
+function compareSh(out, exp, where) {
+  if (exp.expectOutput) {
+    const g = toLines(out.stdout).map((l) => l.trimEnd());
+    const e = exp.expectOutput.map((l) => l.trimEnd());
+    if (JSON.stringify(g) !== JSON.stringify(e)) return `${where}出力が違います\n     期待 ${JSON.stringify(e)}\n     実際 ${JSON.stringify(g)}\n     stderr ${JSON.stringify(out.stderr)}`;
+  }
+  if (exp.exitCode !== undefined && out.exitCode !== exp.exitCode) return `${where}終了コードが違います(期待 ${exp.exitCode}、実際 ${out.exitCode})。stderr ${JSON.stringify(out.stderr)}`;
+  if (exp.expectStderr && !out.stderr.trim()) return `${where}stderr に何も出ていません`;
+  for (const [path, want] of Object.entries(exp.expectFiles ?? {})) {
+    const got = out.files[path];
+    if (want === null) { if (got !== undefined) return `${where}${path} が残っています`; continue; }
+    if (path.endsWith('/')) { if (!Object.keys(out.files).some((p) => p.startsWith(path))) return `${where}ディレクトリ ${path} がありません`; continue; }
+    if (typeof got !== 'string' || got.replace(/\s+$/, '') !== want.replace(/\s+$/, '')) return `${where}${path} の中身が違います\n     期待 ${JSON.stringify(want)}\n     実際 ${JSON.stringify(got)}`;
+  }
+  return null;
+}
 
 /** 練習場と同じ ts-core.js で型チェックする(TypeScript は node_modules のもの。エラーの文は練習場と同じ日本語) */
 let tsCheck = null;
@@ -210,6 +239,30 @@ for (const field of readdirSync(root)) {
           console.log(`  !! 課題 ${t.id}: ${e.message}`);
           failures++;
         }
+      }
+    }
+    if (existsSync(tasksPath) && practice === 'bash') {
+      // シェルスクリプト: 模範解答を課題の引数と runs で動かして期待と比べ、starter のままでは正解にならないことを確かめる
+      const tasks = JSON.parse(readFileSync(tasksPath, 'utf8'));
+      for (const t of tasks) {
+        let ok = true;
+        if (!t.hints || t.hints.length !== 2) { console.log(`  !! 課題 ${t.id}: ヒントは2つ必要です`); ok = false; }
+        if (!t.expectOutput && t.exitCode === undefined && !t.expectFiles && !t.runs) { console.log(`  !! 課題 ${t.id}: expectOutput / exitCode / expectFiles / runs のどれかが必要です`); failures++; continue; }
+        const judge = async (script) => {
+          const base = await runSh({ script, args: t.args, files: t.files, stdin: t.stdin });
+          const bad = compareSh(base, t, '');
+          if (bad) return bad;
+          for (const r of t.runs ?? []) {
+            const out = await runSh({ script, args: r.args, files: { ...(t.files ?? {}), ...(r.files ?? {}) }, stdin: r.stdin });
+            const msg = compareSh(out, r, `確かめ(${r.label})で、`);
+            if (msg) return msg;
+          }
+          return null;
+        };
+        const a = await judge(t.answer ?? '');
+        if (a) { console.log(`  !! 課題 ${t.id}: 模範解答で正解になりません: ${a}`); ok = false; }
+        if (!(await judge(t.starter ?? ''))) { console.log(`  !! 課題 ${t.id}: starter のままで正解になってしまいます`); ok = false; }
+        if (ok) console.log(`  課題 ${t.id}: OK(確かめ ${1 + (t.runs?.length ?? 0)}回)`); else failures++;
       }
     }
     if (existsSync(tasksPath) && practice === 'regex') {

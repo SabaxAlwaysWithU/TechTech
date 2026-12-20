@@ -1,0 +1,42 @@
+[
+  {
+    "question": "for name in さば たら; do echo $name; done は何回 echo しますか?",
+    "options": [
+      "2回",
+      "1回",
+      "3回",
+      "0回"
+    ],
+    "explanation": "一覧の値(さば、たら)が1つずつ name に入り、2回繰り返します。"
+  },
+  {
+    "question": "for f in photos/*.jpg の photos/*.jpg は何に置き換わりますか?",
+    "options": [
+      "photos の中の .jpg で終わるファイルぜんぶ",
+      "\"photos/*.jpg\" という1つの文字",
+      "photos の中のファイルの数",
+      "jpg のファイルの中身"
+    ],
+    "explanation": "* は「何文字でもよい」という意味で、当てはまるファイル名の一覧に置き換わります。"
+  },
+  {
+    "question": "while の中で i=$((i + 1)) を書き忘れると、どうなりますか?",
+    "options": [
+      "条件がずっと成り立ち、終わらなくなる",
+      "1回だけ動く",
+      "エラーで動かない",
+      "自動で i が増える"
+    ],
+    "explanation": "条件の変数が変わらないので、無限ループになります。"
+  },
+  {
+    "question": "while IFS=, read -r a b; do … done < file.csv の IFS=, は何のためですか?",
+    "options": [
+      "1行をカンマで区切って a と b に分けるため",
+      "ファイルをカンマで終わらせるため",
+      "カンマのある行を飛ばすため",
+      "出力をカンマ区切りにするため"
+    ],
+    "explanation": "IFS は区切り文字です。カンマで分けた1つ目が a、残りが b に入ります。"
+  }
+]

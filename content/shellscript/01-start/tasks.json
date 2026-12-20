@@ -1,0 +1,65 @@
+[
+  {
+    "id": "hello",
+    "title": "はじめてのスクリプト",
+    "text": "<p><code>echo</code> で、次の2行を順に表示するスクリプトを書いてください。</p><pre>おはようございます\n今日もがんばりましょう</pre>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\necho \"おはようございます\"\necho \"今日もがんばりましょう\"\n",
+    "hints": [
+      "echo \"表示したい文字\" を2行書きます。",
+      "echo \"おはようございます\" と echo \"今日もがんばりましょう\" を、この順に書きます。"
+    ],
+    "expectOutput": [
+      "おはようございます",
+      "今日もがんばりましょう"
+    ]
+  },
+  {
+    "id": "show-memo",
+    "title": "コマンドを並べる",
+    "text": "<p>最初に <code>--- メモ ---</code> と表示し、続けて <code>memo.txt</code> の中身を表示するスクリプトを書いてください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\necho \"--- メモ ---\"\ncat memo.txt\n",
+    "hints": [
+      "ファイルの中身を表示するコマンドは cat です。",
+      "echo \"--- メモ ---\" のあとに cat memo.txt と書きます。"
+    ],
+    "expectOutput": [
+      "--- メモ ---",
+      "買うもの: 牛乳、卵、食パン"
+    ]
+  },
+  {
+    "id": "backup",
+    "title": "バックアップを取る",
+    "text": "<p><code>backup</code> というディレクトリを作り、<code>memo.txt</code> を <code>backup/memo.txt</code> にコピーしてから、<code>バックアップしました</code> と表示してください。何度動かしてもエラーにならないように、<code>mkdir -p</code> を使います。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nmkdir -p backup\ncp memo.txt backup/memo.txt\necho \"バックアップしました\"\n",
+    "hints": [
+      "mkdir -p backup でディレクトリを作り、cp 元 先 でコピーします。",
+      "mkdir -p backup、cp memo.txt backup/memo.txt、echo \"バックアップしました\" の3行です。"
+    ],
+    "expectOutput": [
+      "バックアップしました"
+    ],
+    "expectFiles": {
+      "backup/memo.txt": "買うもの: 牛乳、卵、食パン\n"
+    }
+  },
+  {
+    "id": "typo",
+    "title": "エラーを直す",
+    "text": "<p>このスクリプトを実行すると、<code>command not found</code> のエラーが出ます。つづりの間違いを直して、3行とも表示されるようにしてください。</p>",
+    "starter": "#!/bin/bash\necho \"はじめ\"\nech \"ファイルを確認します\"\necho \"おわり\"\n",
+    "answer": "#!/bin/bash\necho \"はじめ\"\necho \"ファイルを確認します\"\necho \"おわり\"\n",
+    "hints": [
+      "エラーの文の「ech」が、見つからなかったコマンドの名前です。",
+      "ech を echo に直します。"
+    ],
+    "expectOutput": [
+      "はじめ",
+      "ファイルを確認します",
+      "おわり"
+    ]
+  }
+]

@@ -1,0 +1,111 @@
+[
+  {
+    "id": "greet-fn",
+    "title": "関数を作って呼ぶ",
+    "text": "<p>引数の名前に <code>こんにちは、さばさん</code> とあいさつする関数 <code>greet</code> を作り、<code>さば</code> と <code>たら</code> で1回ずつ呼んでください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\ngreet() {\n  echo \"こんにちは、$1さん\"\n}\n\ngreet さば\ngreet たら\n",
+    "hints": [
+      "greet() { … } で作ります。関数の中では、呼ぶときに渡した値が $1 です。",
+      "greet() { echo \"こんにちは、$1さん\"; } のあとに greet さば、greet たら"
+    ],
+    "expectOutput": [
+      "こんにちは、さばさん",
+      "こんにちは、たらさん"
+    ]
+  },
+  {
+    "id": "add-fn",
+    "title": "値を返す",
+    "text": "<p>2つの数を足した結果を <code>echo</code> で出す関数 <code>add</code> を作り、スクリプトの2つの引数を渡して、結果を <code>$( )</code> で受け取ってから <code>合計は 7 です</code> と表示してください。</p>",
+    "starter": "#!/bin/bash\nadd() {\n\n}\n\n",
+    "answer": "#!/bin/bash\nadd() {\n  echo $(( $1 + $2 ))\n}\n\ntotal=$(add \"$1\" \"$2\")\necho \"合計は $total です\"\n",
+    "hints": [
+      "関数の中で echo $(( $1 + $2 )) と出力します。",
+      "total=$(add \"$1\" \"$2\") で受け取り、echo \"合計は $total です\""
+    ],
+    "args": [
+      "3",
+      "4"
+    ],
+    "expectOutput": [
+      "合計は 7 です"
+    ],
+    "runs": [
+      {
+        "label": "引数「10 25」",
+        "args": [
+          "10",
+          "25"
+        ],
+        "expectOutput": [
+          "合計は 35 です"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "is-number",
+    "title": "成功・失敗を返す",
+    "text": "<p>引数が数字だけでできていれば成功(<code>return 0</code>)、そうでなければ失敗(<code>return 1</code>)を返す関数 <code>is_number</code> を作ってください。スクリプトの1つ目の引数を調べて、<code>数です</code> か <code>数ではありません</code> を表示します。</p>",
+    "starter": "#!/bin/bash\nis_number() {\n\n}\n\nif is_number \"$1\"; then\n  echo \"数です\"\nelse\n  echo \"数ではありません\"\nfi\n",
+    "answer": "#!/bin/bash\nis_number() {\n  if [[ \"$1\" =~ ^[0-9]+$ ]]; then\n    return 0\n  fi\n  return 1\n}\n\nif is_number \"$1\"; then\n  echo \"数です\"\nelse\n  echo \"数ではありません\"\nfi\n",
+    "hints": [
+      "[[ \"$1\" =~ ^[0-9]+$ ]] で、数字だけでできているかを調べられます。",
+      "当てはまれば return 0、関数の最後に return 1 を書きます。"
+    ],
+    "args": [
+      "42"
+    ],
+    "expectOutput": [
+      "数です"
+    ],
+    "runs": [
+      {
+        "label": "引数「4x」",
+        "args": [
+          "4x"
+        ],
+        "expectOutput": [
+          "数ではありません"
+        ]
+      },
+      {
+        "label": "引数なし",
+        "args": [],
+        "expectOutput": [
+          "数ではありません"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "local",
+    "title": "local を付ける",
+    "text": "<p>関数 <code>shout</code> が外の変数 <code>name</code> を書き換えてしまい、最後の行が <code>名前は たら!!</code> になっています。関数の中の変数に <code>local</code> を付けて、次のように表示されるようにしてください。</p><pre>たら!!\n名前は さば</pre>",
+    "starter": "#!/bin/bash\nname=\"さば\"\nshout() {\n  name=\"$1!!\"\n  echo \"$name\"\n}\n\nshout たら\necho \"名前は $name\"\n",
+    "answer": "#!/bin/bash\nname=\"さば\"\nshout() {\n  local name=\"$1!!\"\n  echo \"$name\"\n}\n\nshout たら\necho \"名前は $name\"\n",
+    "hints": [
+      "関数の中の name=… の前に local と書くと、関数の中だけの変数になります。",
+      "local name=\"$1!!\""
+    ],
+    "expectOutput": [
+      "たら!!",
+      "名前は さば"
+    ]
+  },
+  {
+    "id": "log-fn",
+    "title": "ログを書く関数",
+    "text": "<p>種類とメッセージを受け取り、<code>[INFO] 処理を始めます</code> の形で <code>run.log</code> に書き足す関数 <code>log</code> を作ってください。そのあと、次の2回を呼びます。</p><ul><li>種類 <code>INFO</code>、メッセージ <code>処理を始めます</code></li><li>種類 <code>ERROR</code>、メッセージ <code>ファイルがありません</code></li></ul>",
+    "starter": "#!/bin/bash\nlog() {\n\n}\n\n",
+    "answer": "#!/bin/bash\nlog() {\n  echo \"[$1] $2\" >> run.log\n}\n\nlog INFO \"処理を始めます\"\nlog ERROR \"ファイルがありません\"\n",
+    "hints": [
+      "関数の中で echo \"[$1] $2\" >> run.log と書き足します。",
+      "メッセージは1つの引数として渡すので、log INFO \"処理を始めます\" のように \" \" で囲みます。"
+    ],
+    "expectFiles": {
+      "run.log": "[INFO] 処理を始めます\n[ERROR] ファイルがありません\n"
+    }
+  }
+]

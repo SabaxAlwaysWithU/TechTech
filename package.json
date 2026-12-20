@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/copy-pyodide.mjs && node scripts/prepare-picoc.mjs && node scripts/copy-typescript.mjs",
+    "predev": "node scripts/copy-pyodide.mjs && node scripts/prepare-picoc.mjs && node scripts/copy-typescript.mjs && node scripts/prepare-justbash.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-pyodide.mjs && node scripts/prepare-picoc.mjs && node scripts/copy-typescript.mjs",
+    "prebuild": "node scripts/copy-pyodide.mjs && node scripts/prepare-picoc.mjs && node scripts/copy-typescript.mjs && node scripts/prepare-justbash.mjs",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "check:tasks": "node scripts/check-tasks.mjs",
@@ -14,6 +14,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.4.8",
+    "just-bash": "3.6.5",
     "picoc-js": "1.0.12",
     "pyodide": "314.0.7",
     "sql.js": "^1.16.0",

@@ -4,3 +4,4 @@ dist/
 public/pyodide/
 public/typescript/
 src/lib/picoc.gen.js
+src/lib/justbash.gen.js

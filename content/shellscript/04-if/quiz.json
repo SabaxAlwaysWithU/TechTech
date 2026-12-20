@@ -1,0 +1,42 @@
+[
+  {
+    "question": "if [$x -eq 1]; then と書くとエラーになるのはなぜですか?",
+    "options": [
+      "[ と ] の内側に空白がないから",
+      "then の前に ; があるから",
+      "-eq は使えないから",
+      "if は小文字で書けないから"
+    ],
+    "explanation": "[ はコマンドなので、内側に空白が必要です。[ \"$x\" -eq 1 ] と書きます。"
+  },
+  {
+    "question": "数が「以上」かを調べる書き方はどれですか?",
+    "options": [
+      "-ge",
+      "-gt",
+      ">=",
+      "-le"
+    ],
+    "explanation": "-ge(greater or equal)が以上、-gt が「より大きい」、-le が以下です。"
+  },
+  {
+    "question": "[ -f memo.txt ] は何を調べますか?",
+    "options": [
+      "memo.txt というファイルがあるか",
+      "memo.txt が空か",
+      "memo.txt が実行できるか",
+      "memo.txt がディレクトリか"
+    ],
+    "explanation": "-f はファイル、-d はディレクトリがあるかを調べます。"
+  },
+  {
+    "question": "if grep -q ERROR app.log; then の if は何を見て分かれますか?",
+    "options": [
+      "grep の終了コード",
+      "grep が表示した文字",
+      "app.log の大きさ",
+      "ERROR の文字数"
+    ],
+    "explanation": "if は条件のコマンドの終了コードを見ます。0(成功)なら then のほうへ進みます。"
+  }
+]

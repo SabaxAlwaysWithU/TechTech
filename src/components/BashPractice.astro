@@ -1,0 +1,395 @@
+---
+// シェルスクリプトの練習場。スクリプトを書いて、引数を付けて実行し、出力・終了コード・ファイルの変化を見る。
+// 動かすのは just-bash(TypeScript で書かれた bash。lib/bashrun-core.js)。Web Worker の中で動かし、5秒で止める。
+// 課題は出力・終了コード・実行後のファイルで判定し、runs で別の引数でも確かめる(lib/bashrunner.ts)。
+import type { Task } from '../lib/content';
+import { formatArgs } from '../lib/bashrunner';
+interface Props {
+  lessonId?: string;
+  lessonTitle?: string;
+  tasks?: Task[];
+  backHref?: string;
+  nextHref?: string;
+  nextLabel?: string;
+}
+const { lessonId, lessonTitle, tasks = [], backHref, nextHref, nextLabel } = Astro.props;
+const hasTasks = tasks.length > 0;
+const freeStarter = `#!/bin/bash
+# 自由に書いて「実行」を押してみましょう。引数は下の欄に書きます
+name="\${1:-さば}"
+echo "こんにちは、\${name}さん"
+
+for f in photos/*; do
+  echo "写真: $f"
+done
+`;
+const freeArgs = 'たら';
+---
+<main class="practice">
+  <div class="pane left">
+    <section class="task">
+      {hasTasks ? (
+        <>
+          <p class="eyebrow">{lessonTitle} の練習</p>
+          <nav class="task-tabs" id="task-tabs" aria-label="課題">
+            {tasks.map((t, i) => (
+              <button type="button" class="tab" data-index={i} aria-current={i === 0 ? 'true' : undefined}>課題{i + 1}</button>
+            ))}
+          </nav>
+          <h1 id="task-title">{tasks[0].title}</h1>
+          <div id="task-text" class="task-text" set:html={tasks[0].text} />
+          <div class="hints">
+            <button type="button" class="btn secondary" id="hint-btn">ヒントを見る</button>
+            <ol id="hint-list" class="hint-list"></ol>
+            <details id="answer-box" hidden>
+              <summary>模範解答を見る</summary>
+              <pre id="answer-code"></pre>
+            </details>
+          </div>
+          <div id="verdict" class="verdict" hidden></div>
+        </>
+      ) : (
+        <>
+          <h1>フリーモード</h1>
+          <p class="muted">課題はありません。シェルスクリプトを自由に書いて実行できます。書いたものは <code>script.sh</code> として保存され、<code>bash script.sh 引数…</code> で動きます。</p>
+        </>
+      )}
+    </section>
+    <section class="files">
+      <details id="files-box" open={hasTasks && !!(tasks[0].files || tasks[0].expectFiles)}>
+        <summary>ホームのファイル</summary>
+        <p class="muted small">スクリプトはホーム(<code>/home/saba</code>)で動きます。実行のたびに、この最初の状態に戻ってから実行します。作ったり消したりしたファイルは、実行のあとここに印が付きます。</p>
+        <div id="file-list"></div>
+      </details>
+    </section>
+    <p class="muted small note">この練習場の bash は、ブラウザの中で動く作り物(just-bash)です。ファイルはメモリの中だけにあり、パソコンには何もしません。よく使う命令(grep、sed、awk、sort など)は使えますが、本物の bash と細かいところが違うことがあります。</p>
+  </div>
+  <div class="pane right">
+    <section class="editor">
+      <label for="code-input" class="label">script.sh <span class="muted">(Ctrl+Enter で実行)</span></label>
+      <textarea id="code-input" spellcheck="false">{hasTasks ? (tasks[0].starter ?? '') : freeStarter}</textarea>
+      <div class="args">
+        <label for="args-input" class="label">引数 <span class="muted">(空白で区切る。bash script.sh のあとに付く)</span></label>
+        <div class="args-row">
+          <span class="cmd" aria-hidden="true">$ bash script.sh</span>
+          <input id="args-input" type="text" spellcheck="false" autocomplete="off" value={hasTasks ? formatArgs(tasks[0].args) : freeArgs} />
+        </div>
+      </div>
+      <details id="stdin-box" class="stdin" open={hasTasks && tasks[0].stdin !== undefined}>
+        <summary>標準入力(read で読む文字)</summary>
+        <textarea id="stdin-input" spellcheck="false" rows="3">{hasTasks ? (tasks[0].stdin ?? '') : ''}</textarea>
+      </details>
+      <div class="actions">
+        <button id="run" class="btn" disabled>実行</button>
+        <button id="reset" class="btn secondary">最初に戻す</button>
+        <span id="status" class="muted">準備中…</span>
+      </div>
+    </section>
+    <section class="output">
+      <h2>出力</h2>
+      <pre id="output" class="console"><span class="muted">まだ実行していません。</span></pre>
+    </section>
+    {hasTasks && (
+      <nav class="lesson-nav">
+        {backHref && <a href={backHref} data-back>← 記事に戻る</a>}
+        {nextHref && <a href={nextHref}>{nextLabel ?? '次へ'} →</a>}
+      </nav>
+    )}
+  </div>
+</main>
+
+<script type="application/json" id="practice-data" set:html={JSON.stringify({ lessonId, tasks, freeStarter, freeArgs })} />
+
+<script>
+  import { prepareBash, runScript, judgeBash, parseArgs, formatArgs, type BashOutcome } from '../lib/bashrunner';
+  import { SAMPLE_FILES, bashHint, toLines } from '../lib/bashrun-core.js';
+  import { getProgress, markTaskCleared } from '../lib/progress';
+  import type { Task } from '../lib/content';
+
+  const data = JSON.parse(document.getElementById('practice-data')!.textContent!) as { lessonId?: string; tasks: Task[]; freeStarter: string; freeArgs: string };
+  const tasks = data.tasks;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const input = $<HTMLTextAreaElement>('code-input');
+  const argsInput = $<HTMLInputElement>('args-input');
+  const stdinInput = $<HTMLTextAreaElement>('stdin-input');
+  const output = $('output');
+  const runBtn = $<HTMLButtonElement>('run');
+  const status = $('status');
+  let taskIndex = 0;
+  let hintsShown = 0;
+
+  function currentTask(): Task | undefined { return tasks[taskIndex]; }
+
+  // ホームのファイル: 共通の SAMPLE_FILES に、課題の files を足したもの
+  function startFiles(): Record<string, string | null> {
+    return { ...SAMPLE_FILES, ...(currentTask()?.files ?? {}) };
+  }
+  // before を渡すと、実行でできた・変わった・消えたファイルに印を付ける
+  function renderFiles(files: Record<string, string | null>, before?: Record<string, string | null>) {
+    const box = $('file-list');
+    box.replaceChildren();
+    const names = [...new Set([...Object.keys(files), ...Object.keys(before ?? {})])].sort();
+    let changed = false;
+    for (const name of names) {
+      const h = document.createElement('p');
+      h.className = 'file-name';
+      h.textContent = name;
+      const gone = !(name in files);
+      if (before && gone) { h.dataset.mark = '実行で消えた'; h.classList.add('gone'); }
+      else if (before && !(name in before)) h.dataset.mark = '実行でできた';
+      else if (before && before[name] !== files[name]) h.dataset.mark = '実行で変わった';
+      if (h.dataset.mark) changed = true;
+      box.append(h);
+      if (gone || name.endsWith('/')) continue;
+      const text = files[name] ?? '';
+      const pre = document.createElement('pre');
+      pre.className = 'file-body';
+      pre.textContent = text === '' ? '(空)' : text;
+      box.append(pre);
+    }
+    if (changed) $<HTMLDetailsElement>('files-box').open = true;
+  }
+
+  function renderTask() {
+    const t = currentTask();
+    if (!t) return;
+    hintsShown = 0;
+    $('task-title').textContent = t.title;
+    $('task-text').innerHTML = t.text;
+    $('hint-list').innerHTML = '';
+    const hintBtn = $<HTMLButtonElement>('hint-btn');
+    hintBtn.hidden = t.hints.length === 0;
+    hintBtn.textContent = 'ヒントを見る';
+    const ans = $<HTMLDetailsElement>('answer-box');
+    ans.hidden = true;
+    ans.open = false;
+    $('answer-code').textContent = t.answer ?? '';
+    const verdict = $('verdict');
+    verdict.hidden = true;
+    verdict.className = 'verdict';
+    const prog = data.lessonId ? getProgress(data.lessonId) : {};
+    for (const tab of document.querySelectorAll<HTMLButtonElement>('#task-tabs .tab')) {
+      const i = Number(tab.dataset.index);
+      tab.toggleAttribute('aria-current', i === taskIndex);
+      tab.classList.toggle('done', !!prog.tasks?.[tasks[i].id]);
+    }
+    if (prog.tasks?.[t.id]) { verdict.hidden = false; verdict.classList.add('correct'); verdict.textContent = 'クリア済み。別の書き方も試してみましょう。'; }
+    input.value = t.starter ?? '';
+    argsInput.value = formatArgs(t.args);
+    stdinInput.value = t.stdin ?? '';
+    $<HTMLDetailsElement>('stdin-box').open = t.stdin !== undefined;
+    $<HTMLDetailsElement>('files-box').open = !!(t.files || t.expectFiles);
+    renderFiles(startFiles());
+    output.innerHTML = '<span class="muted">まだ実行していません。</span>';
+  }
+
+  function showHint() {
+    const t = currentTask();
+    if (!t) return;
+    if (hintsShown < t.hints.length) {
+      const li = document.createElement('li');
+      li.textContent = t.hints[hintsShown];
+      $('hint-list').appendChild(li);
+      hintsShown++;
+    }
+    const btn = $<HTMLButtonElement>('hint-btn');
+    if (hintsShown >= t.hints.length) {
+      btn.hidden = true;
+      $('answer-box').hidden = false;
+    } else {
+      btn.textContent = `次のヒントを見る(${hintsShown}/${t.hints.length})`;
+    }
+  }
+
+  // bash の用意。タイムアウトで作業者を止めたあとも、これで作り直す
+  async function prepare() {
+    runBtn.disabled = true;
+    status.textContent = '準備中…';
+    try {
+      await prepareBash();
+      status.textContent = '準備できました';
+      runBtn.disabled = false;
+    } catch {
+      status.textContent = 'bash を読み込めませんでした。ページを再読み込みしてください。';
+    }
+  }
+
+  function showOutput(out: BashOutcome) {
+    output.innerHTML = '';
+    const lines = out.lines ?? [...toLines(out.stdout).map((text) => ({ text, err: false })), ...toLines(out.stderr).map((text) => ({ text, err: true }))];
+    for (const { text: line, err } of lines) {
+      if (!err) {
+        const div = document.createElement('div');
+        div.textContent = line;
+        output.appendChild(div);
+        continue;
+      }
+      const div = document.createElement('div');
+      div.className = 'err';
+      const hint = bashHint(line);
+      div.innerHTML = '<span class="raw-line"></span>';
+      div.querySelector('.raw-line')!.textContent = line;
+      if (hint) {
+        const h = document.createElement('span');
+        h.className = 'hint';
+        h.textContent = hint;
+        div.appendChild(h);
+      }
+      output.appendChild(div);
+    }
+    if (!lines.length) output.innerHTML = '<span class="muted">(出力はありません。echo で表示できます)</span>';
+    const exit = document.createElement('div');
+    exit.className = 'exit' + (out.exitCode === 0 ? '' : ' fail');
+    exit.textContent = out.timeout ? '(5秒たっても終わらないので止めました)' : `終了コード: ${out.exitCode}${out.exitCode === 0 ? '(成功)' : '(失敗)'}`;
+    output.appendChild(exit);
+  }
+
+  async function run() {
+    if (runBtn.disabled) return;
+    runBtn.disabled = true;
+    status.textContent = '実行中…';
+    const t = currentTask();
+    const script = input.value;
+    const args = parseArgs(argsInput.value);
+    const stdin = stdinInput.value;
+    const out = await runScript({ script, args, files: t?.files, stdin, display: true });
+    showOutput(out);
+    if (!out.timeout) renderFiles(out.files, startFiles());
+    status.textContent = `実行: ${new Date().toLocaleTimeString('ja-JP')}`;
+    if (t) {
+      status.textContent = '判定中…';
+      // 引数の欄と標準入力が課題のものと同じなら、今の実行結果をそのまま判定に使う
+      const same = formatArgs(args) === formatArgs(t.args) && stdin === (t.stdin ?? '');
+      const j = out.timeout
+        ? { correct: false, message: '時間内に終わりませんでした。無限ループになっていないか確かめてください。' }
+        : await judgeBash(script, t, same ? out : undefined);
+      status.textContent = `実行: ${new Date().toLocaleTimeString('ja-JP')}`;
+      const verdict = $('verdict');
+      verdict.hidden = false;
+      verdict.className = 'verdict ' + (j.correct ? 'correct' : 'wrong');
+      if (j.correct) {
+        verdict.textContent = '正解です。';
+        if (data.lessonId) markTaskCleared(data.lessonId, t.id);
+        document.querySelector<HTMLButtonElement>(`#task-tabs .tab[data-index="${taskIndex}"]`)?.classList.add('done');
+      } else {
+        verdict.textContent = `不正解: ${j.message}`;
+      }
+    }
+    if (out.timeout) await prepare();
+    else runBtn.disabled = false;
+  }
+
+  // 字下げの手助け: Tab でスペース2つ、Enter で前の行と同じ字下げ(then / do / else / { で終わる行のあとは2つ深く)
+  const insert = (text: string) => {
+    const s = input.selectionStart, en = input.selectionEnd;
+    input.value = input.value.slice(0, s) + text + input.value.slice(en);
+    input.selectionStart = input.selectionEnd = s + text.length;
+  };
+  runBtn.addEventListener('click', run);
+  input.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('  '); return; }
+    if (e.key === 'Enter' && !e.isComposing && input.selectionStart === input.selectionEnd) {
+      const before = input.value.slice(0, input.selectionStart);
+      const line = before.slice(before.lastIndexOf('\n') + 1);
+      const indent = line.match(/^ */)![0] + (/(\bthen|\bdo|\belse|\{|\bin)\s*(#.*)?$/.test(line) ? '  ' : '');
+      if (indent) { e.preventDefault(); insert('\n' + indent); }
+    }
+  });
+  argsInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+  document.getElementById('reset')!.addEventListener('click', () => {
+    const t = currentTask();
+    input.value = t ? (t.starter ?? '') : data.freeStarter;
+    argsInput.value = t ? formatArgs(t.args) : data.freeArgs;
+    stdinInput.value = t?.stdin ?? '';
+  });
+  document.getElementById('hint-btn')?.addEventListener('click', showHint);
+  document.getElementById('task-tabs')?.addEventListener('click', (e) => {
+    const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('.tab');
+    if (!tab) return;
+    taskIndex = Number(tab.dataset.index);
+    renderTask();
+  });
+
+  const params = new URLSearchParams(location.search);
+  const preset = params.get('code');
+  const presetTask = Number(params.get('task'));
+  if (tasks.length && presetTask >= 1 && presetTask <= tasks.length) taskIndex = presetTask - 1;
+  if (tasks.length) renderTask(); else renderFiles(startFiles());
+  // 記事の「練習場で試す」から開いたとき: 記事の例をそのまま入れて、引数は空にする
+  if (preset) { input.value = preset; argsInput.value = ''; }
+  prepare().then(() => { if (preset && !tasks.length) run(); });
+</script>
+
+<style>
+  .practice {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+    gap: 2rem;
+    font-size: 0.95rem;
+  }
+  @media (max-width: 760px) { .practice { grid-template-columns: 1fr; } }
+  .pane { min-width: 0; }
+  h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+  h2 { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.05em; margin: 2rem 0 0.4rem; font-weight: 600; }
+  .eyebrow { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.6rem; }
+  .task p { margin: 0 0 1rem; }
+  .task-text :global(p) { margin: 0 0 0.8rem; }
+  .task-text :global(ul) { margin: 0 0 0.8rem; padding-left: 1.4rem; }
+  .task-text :global(code), .task code, .files code { font-family: var(--mono); background: var(--surface); padding: 0.1em 0.35em; font-size: 0.9em; border-radius: 5px; }
+  .task-text :global(pre) { font-family: var(--mono); background: var(--surface); padding: 0.6rem 0.8rem; font-size: 0.85rem; border-radius: var(--radius-sm); white-space: pre-wrap; }
+  .task-tabs { display: flex; gap: 0.3rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .task-tabs .tab { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.9rem; cursor: pointer; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; }
+  .task-tabs .tab:hover { background: var(--surface); }
+  .task-tabs .tab[aria-current] { color: var(--fg); border-color: var(--fg); background: var(--surface); }
+  .task-tabs .tab.done::after { content: ' ✓'; color: var(--accent); }
+  .hints { margin-top: 1rem; }
+  .hint-list { margin: 0.8rem 0 0; padding-left: 1.4rem; }
+  .hint-list :global(li) { margin-bottom: 0.4rem; }
+  details { margin-top: 0.8rem; }
+  summary { cursor: pointer; color: var(--accent); }
+  #answer-code { font-family: var(--mono); font-size: 0.85rem; background: var(--surface); padding: 0.8rem 1rem; white-space: pre-wrap; margin: 0.5rem 0 0; border-radius: var(--radius-sm); }
+  .verdict { margin-top: 1rem; padding: 0.7rem 1rem; border-left: 4px solid var(--line); background: var(--surface); font-weight: 600; border-radius: var(--radius-sm); }
+  .verdict.correct { border-left-color: var(--accent); color: var(--accent); }
+  .verdict.wrong { border-left-color: var(--error); }
+  .note { margin-top: 2rem; font-size: 0.8rem; }
+  .small { font-size: 0.8rem; }
+  .files { margin-top: 2rem; }
+  .files summary { font-weight: 600; }
+  .files :global(.file-name) { font-family: var(--mono); font-size: 0.85rem; font-weight: 600; margin: 0.8rem 0 0.2rem; }
+  .files :global(.file-name[data-mark])::after { content: ' ' attr(data-mark); color: var(--accent); font-family: inherit; font-weight: 400; font-size: 0.8rem; }
+  .files :global(.file-name.gone) { color: var(--muted); text-decoration: line-through; }
+  .files :global(.file-name.gone)::after { text-decoration: none; display: inline-block; margin-left: 0.3em; }
+  .files :global(.file-body) { font-family: var(--mono); font-size: 0.85rem; background: var(--surface); padding: 0.5rem 0.8rem; margin: 0; border-radius: var(--radius-sm); white-space: pre-wrap; max-height: 12rem; overflow: auto; }
+  .label { display: block; font-size: 0.85rem; color: var(--muted); margin: 0 0 0.4rem; font-weight: 600; }
+  textarea {
+    width: 100%; min-height: 16rem; font-family: var(--mono); font-size: 0.95rem; line-height: 1.6;
+    padding: 0.8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg);
+    resize: vertical; tab-size: 2; white-space: pre;
+  }
+  textarea:focus, .args-row:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  .args { margin-top: 0.8rem; }
+  .args-row { display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 0 0.8rem; }
+  .args-row .cmd { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
+  .args-row input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 0.95rem; padding: 0.55rem 0; border: 0; background: transparent; color: var(--fg); outline: none; }
+  .stdin textarea { min-height: 4rem; margin-top: 0.4rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.8rem; }
+  .actions .btn { flex: none; white-space: nowrap; }
+  .actions .muted { font-size: 0.85rem; }
+  .console {
+    font-family: var(--mono); font-size: 0.9rem; line-height: 1.6; margin: 0;
+    padding: 0.8rem 1rem; min-height: 6rem; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--surface); white-space: pre-wrap; overflow-x: auto;
+  }
+  .console :global(.err) { color: var(--error); }
+  .console :global(.err .hint) { display: block; color: var(--muted); font-size: 0.85rem; font-family: var(--sans, inherit); margin-bottom: 0.3rem; }
+  .console :global(.exit) { color: var(--muted); margin-top: 0.4rem; font-size: 0.85rem; }
+  .console :global(.exit.fail) { color: var(--error); }
+  .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
+</style>

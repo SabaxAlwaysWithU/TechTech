@@ -1,0 +1,147 @@
+[
+  {
+    "id": "countdown",
+    "title": "カウントダウン",
+    "text": "<p>引数の数から 1 まで、1つずつ減らしながら1行ずつ表示し、最後に <code>発射!</code> と表示してください。課題の引数は <code>3</code> です。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nfor i in $(seq \"$1\" -1 1); do\n  echo \"$i\"\ndone\necho \"発射!\"\n",
+    "hints": [
+      "seq 3 -1 1 は 3、2、1 を出します。for i in $(seq \"$1\" -1 1) で繰り返せます。",
+      "do と done の間で echo \"$i\"、done のあとに echo \"発射!\""
+    ],
+    "args": [
+      "3"
+    ],
+    "expectOutput": [
+      "3",
+      "2",
+      "1",
+      "発射!"
+    ],
+    "runs": [
+      {
+        "label": "引数「5」",
+        "args": [
+          "5"
+        ],
+        "expectOutput": [
+          "5",
+          "4",
+          "3",
+          "2",
+          "1",
+          "発射!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "photos",
+    "title": "写真の一覧",
+    "text": "<p><code>photos</code> の中の <code>.jpg</code> のファイルを、ファイル名だけ(場所なし)で1行ずつ表示してください。判定では、写真の増えた photos でも確かめます。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nfor f in photos/*.jpg; do\n  basename \"$f\"\ndone\n",
+    "hints": [
+      "for f in photos/*.jpg で、.jpg のファイルが1つずつ f に入ります。",
+      "basename \"$f\" で、場所を取り除いたファイル名になります。"
+    ],
+    "expectOutput": [
+      "IMG_0001.jpg",
+      "IMG_0002.jpg"
+    ],
+    "runs": [
+      {
+        "label": "写真が3枚",
+        "files": {
+          "photos/IMG_0003.jpg": "(画像データ)\n"
+        },
+        "expectOutput": [
+          "IMG_0001.jpg",
+          "IMG_0002.jpg",
+          "IMG_0003.jpg"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "each-arg",
+    "title": "引数を1つずつ",
+    "text": "<p>受け取った引数の1つずつに、<code>やあ、さばさん</code> の形であいさつしてください。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nfor name in \"$@\"; do\n  echo \"やあ、${name}さん\"\ndone\n",
+    "hints": [
+      "引数ぜんぶを1つずつ使うなら for name in \"$@\" です。",
+      "do と done の間で echo \"やあ、${name}さん\""
+    ],
+    "args": [
+      "さば",
+      "たら",
+      "あじ"
+    ],
+    "expectOutput": [
+      "やあ、さばさん",
+      "やあ、たらさん",
+      "やあ、あじさん"
+    ],
+    "runs": [
+      {
+        "label": "引数1つ",
+        "args": [
+          "いわし"
+        ],
+        "expectOutput": [
+          "やあ、いわしさん"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "read-csv",
+    "title": "CSV を1行ずつ読む",
+    "text": "<p><code>scores.csv</code> を1行ずつ読み、見出しの行を飛ばして <code>さば: 82点</code> の形で表示し、最後に <code>合計: 305点</code> と表示してください。</p>",
+    "starter": "#!/bin/bash\ntotal=0\n\necho \"合計: ${total}点\"\n",
+    "answer": "#!/bin/bash\ntotal=0\nwhile IFS=, read -r name score; do\n  if [ \"$name\" = \"name\" ]; then\n    continue\n  fi\n  echo \"${name}: ${score}点\"\n  total=$((total + score))\ndone < scores.csv\necho \"合計: ${total}点\"\n",
+    "hints": [
+      "while IFS=, read -r name score; do … done < scores.csv で、1行ずつ name と score に入ります。",
+      "見出しの行は if [ \"$name\" = \"name\" ]; then continue; fi で飛ばし、total=$((total + score)) で足していきます。"
+    ],
+    "expectOutput": [
+      "さば: 82点",
+      "たら: 95点",
+      "あじ: 70点",
+      "いわし: 58点",
+      "合計: 305点"
+    ],
+    "runs": [
+      {
+        "label": "2人の scores.csv",
+        "files": {
+          "scores.csv": "name,score\nかつお,64\nぶり,88\n"
+        },
+        "expectOutput": [
+          "かつお: 64点",
+          "ぶり: 88点",
+          "合計: 152点"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rename",
+    "title": "まとめて名前を変える",
+    "text": "<p><code>photos</code> の中の <code>.jpg</code> のファイルすべての名前の前に <code>trip_</code> を付けてください(<code>photos/IMG_0001.jpg</code> → <code>photos/trip_IMG_0001.jpg</code>)。<code>cat.png</code> はそのままです。</p>",
+    "starter": "#!/bin/bash\n",
+    "answer": "#!/bin/bash\nfor f in photos/*.jpg; do\n  mv \"$f\" \"photos/trip_$(basename \"$f\")\"\ndone\n",
+    "hints": [
+      "for f in photos/*.jpg で1つずつ、mv で名前を変えます。",
+      "mv \"$f\" \"photos/trip_$(basename \"$f\")\""
+    ],
+    "expectFiles": {
+      "photos/trip_IMG_0001.jpg": "(画像データ)\n",
+      "photos/trip_IMG_0002.jpg": "(画像データ)\n",
+      "photos/IMG_0001.jpg": null,
+      "photos/IMG_0002.jpg": null,
+      "photos/cat.png": "(画像データ)\n"
+    }
+  }
+]
