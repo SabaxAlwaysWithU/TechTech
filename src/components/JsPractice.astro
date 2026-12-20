@@ -68,7 +68,7 @@ for (let i = 1; i <= 3; i++) {
       <p class="muted small">実行したあとは、画面のボタンや入力欄を自分で操作できます。「実行」を押すたびに最初の状態からやり直します。</p>
     </section>
     <section class="storage" id="storage-section" hidden>
-      <h2>ブラウザに保存されているデータ(localStorage)</h2>
+      <h2>ブラウザに保存されているデータ(<span class="as-is">localStorage</span>)</h2>
       <div id="storage-view"></div>
       <p class="muted small" id="storage-note"></p>
       <button type="button" class="btn secondary small-btn" id="storage-reset">保存データを最初に戻す</button>
@@ -316,6 +316,7 @@ for (let i = 1; i <= 3; i++) {
   .pane { min-width: 0; }
   h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
   h2 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 2rem 0 0.4rem; font-weight: 600; }
+  h2 .as-is { text-transform: none; } /* localStorage を LOCALSTORAGE にしない */
   .eyebrow { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.6rem; }
   .task p { margin: 0 0 1rem; }
   .task-text :global(p) { margin: 0 0 0.8rem; }
@@ -361,4 +362,7 @@ for (let i = 1; i <= 3; i++) {
   .storage :global(.kv tr:last-child td) { border-bottom: 0; }
   .small-btn { font-size: 0.8rem; padding: 0.25rem 0.8rem; margin-top: 0.5rem; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 </style>

@@ -44,7 +44,7 @@ const freeStarter = `<h1>こんにちは</h1>
       ) : (
         <>
           <h1>フリーモード</h1>
-          <p class="muted">課題はありません。HTMLとCSSを自由に書いて、右のプレビューで確かめられます。</p>
+          <p class="muted">課題はありません。HTMLとCSSを自由に書いて、プレビューで確かめられます。</p>
         </>
       )}
     </section>
@@ -250,4 +250,7 @@ const freeStarter = `<h1>こんにちは</h1>
   .actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.6rem; }
   iframe { width: 100%; height: 24rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; display: block; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 </style>

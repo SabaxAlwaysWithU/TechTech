@@ -2,7 +2,7 @@
   {
     "id": "normal",
     "title": "ふつうにログインする",
-    "text": "<p>右は、入力から SQL を組み立てるログイン画面です。名前 <code>tanaka</code>、パスワード <code>hello123</code> でログインしてください。</p><p>入力するたびに、下の「アプリが組み立てた SQL」が変わる様子を見ておきましょう。</p><p class=\"muted\">左の <code>users</code> 表は、仕組みを見るために開いています。攻撃する人には見えない前提です。</p>",
+    "text": "<p>練習場の画面は、入力から SQL を組み立てるログイン画面です。名前 <code>tanaka</code>、パスワード <code>hello123</code> でログインしてください。</p><p>入力するたびに、下の「アプリが組み立てた SQL」が変わる様子を見ておきましょう。</p><p class=\"muted\">「使える表」の <code>users</code> 表は、仕組みを見るために開いています。攻撃する人には見えない前提です。</p>",
     "setup": "CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  password TEXT NOT NULL,\n  role TEXT NOT NULL\n);\nINSERT INTO users (id, name, password, role) VALUES\n  (1, 'admin', 'S3cret!9', '管理者'),\n  (2, 'tanaka', 'hello123', '会員'),\n  (3, 'suzuki', 'sakura88', '会員'),\n  (4, 'sato', 'p@ssw0rd', '会員');\n",
     "app": {
       "kind": "login",
@@ -128,7 +128,7 @@
   {
     "id": "union",
     "title": "検索画面からパスワードを盗む",
-    "text": "<p>右は商品の検索画面です。商品名の一部を入れると、名前と値段の一覧が出ます。</p><p>この画面の入力だけで、<code>users</code> 表の全員の名前とパスワードを、検索結果に表示させてください。</p>",
+    "text": "<p>練習場の画面は、商品の検索画面です。商品名の一部を入れると、名前と値段の一覧が出ます。</p><p>この画面の入力だけで、<code>users</code> 表の全員の名前とパスワードを、検索結果に表示させてください。</p>",
     "setup": "CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  password TEXT NOT NULL,\n  role TEXT NOT NULL\n);\nINSERT INTO users (id, name, password, role) VALUES\n  (1, 'admin', 'S3cret!9', '管理者'),\n  (2, 'tanaka', 'hello123', '会員'),\n  (3, 'suzuki', 'sakura88', '会員'),\n  (4, 'sato', 'p@ssw0rd', '会員');\n",
     "app": {
       "kind": "search",
@@ -154,7 +154,7 @@
   {
     "id": "safe",
     "title": "プレースホルダで防ぐ",
-    "text": "<p>右のログイン画面は、プレースホルダ(<code>?</code>)を使う安全な作りに直してあります。</p><p>課題3と同じように、名前に <code>admin' --</code> を入れてログインを試し、今度はログインできないことを確かめてください。組み立てられた SQL と、値の渡し方の違いも見ておきましょう。</p>",
+    "text": "<p>練習場のログイン画面は、プレースホルダ(<code>?</code>)を使う安全な作りに直してあります。</p><p>課題3と同じように、名前に <code>admin' --</code> を入れてログインを試し、今度はログインできないことを確かめてください。組み立てられた SQL と、値の渡し方の違いも見ておきましょう。</p>",
     "setup": "CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  password TEXT NOT NULL,\n  role TEXT NOT NULL\n);\nINSERT INTO users (id, name, password, role) VALUES\n  (1, 'admin', 'S3cret!9', '管理者'),\n  (2, 'tanaka', 'hello123', '会員'),\n  (3, 'suzuki', 'sakura88', '会員'),\n  (4, 'sato', 'p@ssw0rd', '会員');\n",
     "app": {
       "kind": "login",

@@ -310,4 +310,7 @@ const freeText = `TechTech へようこそ。
   .small { font-size: 0.85rem; margin: 0.5rem 0 0; }
   .free-text { width: 100%; min-height: 7rem; font-family: var(--mono); font-size: 0.9rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); margin-bottom: 0.5rem; resize: vertical; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 </style>

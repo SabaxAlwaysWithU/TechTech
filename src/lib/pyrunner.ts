@@ -136,7 +136,7 @@ export function samePy(a: unknown, b: unknown): boolean {
 
 /** 実行結果を課題の期待値と比べる */
 export function judgePy(out: PyOutcome, expectOutput?: string[], calls?: JsCall[]): PyJudgement {
-  if (!out.ok) return { correct: false, message: out.timeout ? out.hint! : 'エラーになりました。右の出力を確認してください。' };
+  if (!out.ok) return { correct: false, message: out.timeout ? out.hint! : 'エラーになりました。出力を確認してください。' };
   if (expectOutput) {
     const got = out.logs.map((l) => l.trim());
     const exp = expectOutput.map((l) => l.trim());

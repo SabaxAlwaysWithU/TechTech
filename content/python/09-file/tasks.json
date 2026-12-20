@@ -28,7 +28,7 @@
   {
     "id": "write",
     "title": "合格者をファイルに書く",
-    "text": "<p><code>scores.csv</code> を読み、60点以上の人の名前を、1行に1人ずつ <code>passed.txt</code> に書いてください。並び順は CSV のままです。</p><p>書けたら、左の「練習用のファイル」に <code>passed.txt</code> が出ます。</p>",
+    "text": "<p><code>scores.csv</code> を読み、60点以上の人の名前を、1行に1人ずつ <code>passed.txt</code> に書いてください。並び順は CSV のままです。</p><p>書けたら、「練習用のファイル」の欄に <code>passed.txt</code> が出ます。</p>",
     "files": {},
     "starter": "with open(\"scores.csv\", encoding=\"utf-8\") as f:\n    next(f)\n    for line in f:\n        name, score = line.strip().split(\",\")\n",
     "answer": "with open(\"scores.csv\", encoding=\"utf-8\") as f, open(\"passed.txt\", \"w\", encoding=\"utf-8\") as out:\n    next(f)\n    for line in f:\n        name, score = line.strip().split(\",\")\n        if int(score) >= 60:\n            out.write(name + \"\\n\")",

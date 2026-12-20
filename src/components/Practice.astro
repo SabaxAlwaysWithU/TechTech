@@ -348,7 +348,7 @@ const hasTasks = tasks.length > 0;
         if (data.lessonId) markTaskCleared(data.lessonId, t.id);
         document.querySelector<HTMLButtonElement>(`#task-tabs .tab[data-index="${taskIndex}"]`)?.classList.add('done');
       } else if (!userRun.ok) {
-        verdict.textContent = 'エラーになりました。右の実行結果を確認してください。';
+        verdict.textContent = 'エラーになりました。実行結果を確認してください。';
       } else {
         verdict.textContent = `不正解: ${judgement.message}`;
       }
@@ -418,7 +418,12 @@ const hasTasks = tasks.length > 0;
     font-size: 0.95rem;
   }
   @media (max-width: 760px) {
-    .practice { grid-template-columns: 1fr; }
+    .practice { grid-template-columns: 1fr; row-gap: 0.75rem; }
+    /* スマホ幅では、課題 → 入力欄(またはアプリの画面) → 実行結果 → 使える表 の順にする。表の一覧を毎回スクロールしなくてよいように */
+    .pane { display: contents; }
+    .pane > * { min-width: 0; }
+    .tables { order: 1; }
+    .lesson-nav { order: 2; }
   }
   .pane { min-width: 0; }
   h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
@@ -464,6 +469,9 @@ const hasTasks = tasks.length > 0;
   .actions .muted { font-size: 0.85rem; }
   .small { font-size: 0.8rem; margin: 0.3rem 0 0.6rem; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 
   /* 表の一覧はJavaScriptで生成するため :global で指定する */
   .table-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }

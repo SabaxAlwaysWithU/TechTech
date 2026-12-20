@@ -114,7 +114,7 @@
   {
     "id": "file",
     "title": "注文ファイルを集計する",
-    "text": "<p>練習用のファイル <code>orders.json</code> に、注文が JSON で入っています(左の「練習用のファイル」で中身を見られます)。商品ごとに数量(<code>quantity</code>)を合計し、多い順に出力してください。</p><pre>マウス 6個\nキーボード 3個\nモニター 1個</pre>",
+    "text": "<p>練習用のファイル <code>orders.json</code> に、注文が JSON で入っています(「練習用のファイル」の欄で中身を見られます)。商品ごとに数量(<code>quantity</code>)を合計し、多い順に出力してください。</p><pre>マウス 6個\nキーボード 3個\nモニター 1個</pre>",
     "starter": "import json\nfrom collections import Counter\n\nwith open(\"orders.json\", encoding=\"utf-8\") as f:\n    orders = []\n\nprint(len(orders), \"件\")\n",
     "answer": "import json\nfrom collections import Counter\n\nwith open(\"orders.json\", encoding=\"utf-8\") as f:\n    orders = json.load(f)\n\ntotals = Counter()\nfor o in orders:\n    totals[o[\"product\"]] += o[\"quantity\"]\n\nfor name, count in totals.most_common():\n    print(f\"{name} {count}個\")",
     "hints": [

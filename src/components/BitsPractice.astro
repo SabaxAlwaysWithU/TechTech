@@ -373,4 +373,7 @@ const hasTasks = tasks.length > 0;
   .bytes-view :global(.bs) { font-family: var(--mono); overflow-wrap: anywhere; color: var(--muted); }
   .small { font-size: 0.8rem; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  /* スマホ幅で「← 記事に戻る」が2行に折れないように。次へのリンクは右寄せで折り返す */
+  .lesson-nav a[data-back] { flex: none; }
+  .lesson-nav a:not([data-back]) { text-align: right; }
 </style>
