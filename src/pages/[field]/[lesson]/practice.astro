@@ -38,6 +38,7 @@ const props = {
   />
   {field.practice === 'html' && <HtmlPractice {...props} />}
   {field.practice === 'js' && <JsPractice {...props} />}
+  {field.practice === 'ts' && <JsPractice lang="ts" {...props} />}
   {field.practice === 'python' && <PyPractice {...props} />}
   {field.practice === 'c' && <CPractice {...props} />}
   {field.practice === 'bits' && <BitsPractice {...props} />}

@@ -1,7 +1,9 @@
 ---
 // JavaScript の練習場。コードを書いて実行し、出力を見る。課題は出力や関数の結果で判定する。
+// lang="ts" では TypeScript の練習場になる: 実行の前に型チェックをし(lib/tsrunner.ts)、型エラーがなければ変換した JavaScript を同じ仕組みで動かす。
 import type { Task } from '../lib/content';
 interface Props {
+  lang?: 'js' | 'ts';
   lessonId?: string;
   lessonTitle?: string;
   tasks?: Task[];
@@ -9,9 +11,19 @@ interface Props {
   nextHref?: string;
   nextLabel?: string;
 }
-const { lessonId, lessonTitle, tasks = [], backHref, nextHref, nextLabel } = Astro.props;
+const { lang = 'js', lessonId, lessonTitle, tasks = [], backHref, nextHref, nextLabel } = Astro.props;
 const hasTasks = tasks.length > 0;
-const freeStarter = `// 自由に書いて「実行」を押してみましょう
+const isTs = lang === 'ts';
+const freeStarter = isTs ? `// 自由に書いて「実行」を押してみましょう。型が合わないと、実行の前にエラーになります
+type Product = { name: string; price: number };
+
+function withTax(p: Product): number {
+  return Math.floor(p.price * 1.1);
+}
+
+const mouse: Product = { name: "マウス", price: 2500 };
+console.log(mouse.name + ": " + withTax(mouse) + "円");
+` : `// 自由に書いて「実行」を押してみましょう
 const name = "さば";
 console.log("こんにちは、" + name + "さん");
 
@@ -46,23 +58,32 @@ for (let i = 1; i <= 3; i++) {
       ) : (
         <>
           <h1>フリーモード</h1>
-          <p class="muted">課題はありません。JavaScriptを自由に書いて実行できます。<code>console.log</code> の出力が右に表示されます。</p>
-          <p class="muted">「画面」には見本のページが入っていて、<code>document.querySelector</code> で書き換えられます。</p>
+          {isTs ? (
+            <>
+              <p class="muted">課題はありません。TypeScript を自由に書いて実行できます。実行の前に型チェックをして、型エラーがあれば出力欄に出ます。</p>
+              <p class="muted">型チェックは本物の TypeScript(6.0、strict)です。画面(DOM)の型はないので、<code>console.log</code> と練習用の <code>fetch</code> を使います。</p>
+            </>
+          ) : (
+            <>
+              <p class="muted">課題はありません。JavaScriptを自由に書いて実行できます。<code>console.log</code> の出力が表示されます。</p>
+              <p class="muted">「画面」には見本のページが入っていて、<code>document.querySelector</code> で書き換えられます。</p>
+            </>
+          )}
         </>
       )}
     </section>
   </div>
   <div class="pane right">
     <section class="editor">
-      <label for="code-input" class="label">コード入力欄 <span class="muted">(Ctrl+Enter で実行)</span></label>
+      <label for="code-input" class="label">{isTs ? 'TypeScript の' : ''}コード入力欄 <span class="muted">(Ctrl+Enter で実行)</span></label>
       <textarea id="code-input" spellcheck="false">{hasTasks ? (tasks[0].starter ?? '') : freeStarter}</textarea>
       <div class="actions">
-        <button id="run" class="btn">実行</button>
+        <button id="run" class="btn" disabled={isTs}>実行</button>
         <button id="reset" class="btn secondary">最初に戻す</button>
-        <span id="status" class="muted"></span>
+        <span id="status" class="muted">{isTs ? 'TypeScript を読み込み中…' : ''}</span>
       </div>
     </section>
-    <section class="screen" id="screen-section" hidden={hasTasks && !tasks[0].dom}>
+    <section class="screen" id="screen-section" hidden={isTs ? !(hasTasks && tasks[0].dom) : hasTasks && !tasks[0].dom}>
       <h2>画面</h2>
       <div id="screen"></div>
       <p class="muted small">実行したあとは、画面のボタンや入力欄を自分で操作できます。「実行」を押すたびに最初の状態からやり直します。</p>
@@ -86,14 +107,16 @@ for (let i = 1; i <= 3; i++) {
   </div>
 </main>
 
-<script type="application/json" id="practice-data" set:html={JSON.stringify({ lessonId, tasks, freeStarter })} />
+<script type="application/json" id="practice-data" set:html={JSON.stringify({ lessonId, tasks, freeStarter, lang })} />
 
 <script>
   import { runJs, judgeJs, showPage, SAMPLE_PAGE } from '../lib/jsrunner';
+  import { startTs, checkTs, tsHint, judgeTypeErrors, type TsDiagnostic } from '../lib/tsrunner';
   import { getProgress, markTaskCleared } from '../lib/progress';
   import type { Task } from '../lib/content';
 
-  const data = JSON.parse(document.getElementById('practice-data')!.textContent!) as { lessonId?: string; tasks: Task[]; freeStarter: string };
+  const data = JSON.parse(document.getElementById('practice-data')!.textContent!) as { lessonId?: string; tasks: Task[]; freeStarter: string; lang: 'js' | 'ts' };
+  const isTs = data.lang === 'ts';
   const tasks = data.tasks;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const input = $<HTMLTextAreaElement>('code-input');
@@ -105,10 +128,10 @@ for (let i = 1; i <= 3; i++) {
   const screen = $('screen');
   const screenSection = $('screen-section');
 
-  // 画面を使うのは、画面の課題(dom)とフリーモード
+  // 画面を使うのは、画面の課題(dom)とフリーモード(TypeScript には DOM の型がないので、フリーモードでも使わない)
   function usesScreen(): boolean {
     const t = tasks[taskIndex];
-    return t ? !!t.dom : true;
+    return t ? !!t.dom : !isTs;
   }
   // 記事の「練習場で試す」から来たとき(?code= があって ?task= がない)は、課題を選ばずに開く(taskIndex = -1)。
   // このあいだはフリーモードと同じ動き(判定なし、保存は実行をまたいで残る)で、画面はこのレッスンのページを使う
@@ -217,19 +240,71 @@ for (let i = 1; i <= 3; i++) {
     }
   }
 
+  // 型エラーを出力欄に出す(何行目・何文字目、TypeScript の日本語の文、よく出るものには補足)
+  function showTypeErrors(list: TsDiagnostic[], expected: boolean) {
+    const head = document.createElement('div');
+    head.className = expected ? 'type-head' : 'err';
+    head.textContent = expected ? `型エラー ${list.length}件(課題のとおり、エラーになりました)` : `型エラー ${list.length}件。直してから実行します。`;
+    output.appendChild(head);
+    for (const d of list) {
+      const div = document.createElement('div');
+      div.className = expected ? 'type-error expected' : 'type-error err';
+      const where = d.line ? `${d.line}行目 ${d.col}文字目: ` : '';
+      div.innerHTML = '<strong></strong><span class="raw"></span>';
+      div.querySelector('strong')!.textContent = where + d.message;
+      const hint = tsHint(d.code);
+      div.querySelector('.raw')!.textContent = `${hint ? hint + ' ' : ''}(TS${d.code})`;
+      output.appendChild(div);
+    }
+  }
+
+  function showVerdict(t: Task, correct: boolean, message: string) {
+    const verdict = $('verdict');
+    verdict.hidden = false;
+    verdict.className = 'verdict ' + (correct ? 'correct' : 'wrong');
+    if (correct) {
+      verdict.textContent = '正解です。';
+      if (data.lessonId) markTaskCleared(data.lessonId, t.id);
+      document.querySelector<HTMLButtonElement>(`#task-tabs .tab[data-index="${taskIndex}"]`)?.classList.add('done');
+    } else {
+      verdict.textContent = `不正解: ${message}`;
+    }
+  }
+
   async function run() {
     runBtn.disabled = true;
-    status.textContent = '実行中…';
     const t = currentTask();
+    // TypeScript: 先に型チェック。型エラーがあれば実行しない(課題がわざと型エラーを出させるもの = expectTypeErrors のときは、番号を比べる)
+    let code = input.value;
+    let typeErrors: TsDiagnostic[] = [];
+    if (isTs) {
+      status.textContent = '型チェック中…';
+      const r = await checkTs(input.value);
+      typeErrors = r.diagnostics;
+      const expectErrors = t?.expectTypeErrors;
+      const problem = expectErrors ? judgeTypeErrors(typeErrors, expectErrors) : typeErrors.length ? `型エラーがあります(${typeErrors.length}件)。出力欄を見て直してください。` : null;
+      if (problem || (expectErrors && !t?.calls && !t?.expectOutput)) {
+        output.innerHTML = '';
+        if (typeErrors.length) showTypeErrors(typeErrors, !problem && !!expectErrors);
+        else output.innerHTML = '<span class="muted">(型エラーはありません)</span>';
+        status.textContent = `型チェック: ${new Date().toLocaleTimeString('ja-JP')}`;
+        if (t) showVerdict(t, !problem, problem ?? '');
+        runBtn.disabled = false;
+        return;
+      }
+      code = r.js;
+    }
+    status.textContent = '実行中…';
     const onScreen = usesScreen();
     const calls = t?.calls?.map((c) => c.call) ?? [];
     const store = { initial: t ? initialStorage() : storage, onChange: (s: Record<string, string>) => { storage = s; renderStorage(); } };
     const out = onScreen
-      ? await runJs(input.value, calls, 5000, { container: screen, page: currentPage(), actions: t?.actions, checks: t?.checks, onLateLog: appendLine }, store)
-      : await runJs(input.value, calls, 3000, undefined, store);
+      ? await runJs(code, calls, 5000, { container: screen, page: currentPage(), actions: t?.actions, checks: t?.checks, onLateLog: appendLine }, store)
+      : await runJs(code, calls, 3000, undefined, store);
     if (out.storage) storage = out.storage;
     renderStorage();
     output.innerHTML = '';
+    if (typeErrors.length) showTypeErrors(typeErrors, true); // expectTypeErrors の課題: 期待どおりの型エラーを見せてから、実行結果
     if (out.logs.length === 0 && out.ok) {
       output.innerHTML = onScreen
         ? '<span class="muted">(出力はありません。画面を見てください)</span>'
@@ -251,16 +326,7 @@ for (let i = 1; i <= 3; i++) {
     status.textContent = `実行: ${new Date().toLocaleTimeString('ja-JP')}`;
     if (t) {
       const j = judgeJs(out, t.expectOutput, t.calls, t.dom ? t.checks : undefined, t.expectStorage);
-      const verdict = $('verdict');
-      verdict.hidden = false;
-      verdict.className = 'verdict ' + (j.correct ? 'correct' : 'wrong');
-      if (j.correct) {
-        verdict.textContent = '正解です。';
-        if (data.lessonId) markTaskCleared(data.lessonId, t.id);
-        document.querySelector<HTMLButtonElement>(`#task-tabs .tab[data-index="${taskIndex}"]`)?.classList.add('done');
-      } else {
-        verdict.textContent = `不正解: ${j.message}`;
-      }
+      showVerdict(t, j.correct, j.message);
     }
     runBtn.disabled = false;
   }
@@ -299,7 +365,16 @@ for (let i = 1; i <= 3; i++) {
     $('hint-btn').hidden = true;
     for (const tab of document.querySelectorAll<HTMLButtonElement>('#task-tabs .tab')) tab.removeAttribute('aria-current');
   }
-  if (preset) { input.value = preset; if (!tasks.length) run(); }
+  // TypeScript: コンパイラ(約9MB)の読み込みを始め、終わったら「実行」を押せるようにする
+  const autoRun = !!preset && !tasks.length;
+  if (preset) input.value = preset;
+  if (isTs) {
+    startTs()
+      .then(() => { runBtn.disabled = false; status.textContent = ''; if (autoRun) run(); })
+      .catch(() => { status.textContent = 'TypeScript を読み込めませんでした。ページを開き直してください。'; });
+  } else if (autoRun) {
+    run();
+  }
 </script>
 
 <style>
@@ -344,7 +419,8 @@ for (let i = 1; i <= 3; i++) {
     resize: vertical; tab-size: 2; white-space: pre;
   }
   textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
-  .actions { display: flex; gap: 0.6rem; align-items: center; margin-top: 0.6rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.6rem; }
+  .actions .btn { flex: none; white-space: nowrap; }
   .actions .muted { font-size: 0.85rem; }
   .small { font-size: 0.8rem; margin: 0.4rem 0 0; }
   #screen :global(.screen-frame) { display: block; width: 100%; height: 17rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
@@ -355,6 +431,10 @@ for (let i = 1; i <= 3; i++) {
   }
   .console :global(.err) { color: var(--error); margin-top: 0.4rem; }
   .console :global(.err .raw) { color: var(--muted); font-size: 0.85rem; }
+  .console :global(.type-head) { color: var(--muted); font-size: 0.85rem; }
+  .console :global(.type-error) { margin-top: 0.3rem; }
+  .console :global(.type-error .raw) { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+  .console :global(.type-error.expected strong) { color: var(--fg); }
   .storage :global(.kv) { border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; font-family: var(--mono); font-size: 0.85rem; width: 100%; table-layout: fixed; }
   .storage :global(.kv th), .storage :global(.kv td) { border-bottom: 1px solid var(--line); padding: 0.35rem 0.7rem; text-align: left; overflow-wrap: anywhere; vertical-align: top; }
   .storage :global(.kv th) { background: var(--surface); font-weight: 600; }

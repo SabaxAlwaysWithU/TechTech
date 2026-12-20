@@ -1,0 +1,98 @@
+[
+  {
+    "id": "count",
+    "title": "Promise の型",
+    "text": "<p><code>https://shop.example/api/products</code> から商品の一覧を取ってきて、商品の数を返す関数 <code>productCount(): Promise&lt;number&gt;</code> を作ってください。</p>",
+    "starter": "async function productCount(): Promise<number> {\n\n}\n\nconsole.log(await productCount());\n",
+    "answer": "async function productCount(): Promise<number> {\n  const res = await fetch(\"https://shop.example/api/products\");\n  const items = await res.json();\n  return items.length;\n}\n\nconsole.log(await productCount());",
+    "hints": [
+      "const res = await fetch(\"https://shop.example/api/products\"); のあと、const items = await res.json(); で一覧を受け取ります。",
+      "return items.length;"
+    ],
+    "calls": [
+      {
+        "call": "productCount()",
+        "expect": 12
+      }
+    ]
+  },
+  {
+    "id": "cheap",
+    "title": "受け取ったデータに型を付ける",
+    "text": "<p>商品の一覧を取ってきて、価格が <code>max</code> 円未満の商品の名前を、一覧の順に配列で返す関数 <code>cheapNames(max: number): Promise&lt;string[]&gt;</code> を作ってください。<code>res.json()</code> の結果は <code>Product[]</code> 型の変数で受け取りましょう。</p>",
+    "starter": "type Product = {\n  id: number;\n  name: string;\n  category: string;\n  price: number;\n  stock: number;\n};\n\nasync function cheapNames(max: number): Promise<string[]> {\n\n}\n\nconsole.log(await cheapNames(2000));\n",
+    "answer": "type Product = {\n  id: number;\n  name: string;\n  category: string;\n  price: number;\n  stock: number;\n};\n\nasync function cheapNames(max: number): Promise<string[]> {\n  const res = await fetch(\"https://shop.example/api/products\");\n  const items: Product[] = await res.json();\n  return items.filter((p) => p.price < max).map((p) => p.name);\n}\n\nconsole.log(await cheapNames(2000));",
+    "hints": [
+      "const items: Product[] = await res.json(); と型注釈を付けて受け取ります。",
+      "items.filter((p) => p.price < max).map((p) => p.name) を返します。"
+    ],
+    "calls": [
+      {
+        "call": "cheapNames(2000)",
+        "expect": [
+          "USBメモリ",
+          "LANケーブル"
+        ]
+      },
+      {
+        "call": "cheapNames(5000)",
+        "expect": [
+          "マウス",
+          "Webカメラ",
+          "USBメモリ",
+          "LANケーブル"
+        ]
+      },
+      {
+        "call": "cheapNames(500)",
+        "expect": []
+      }
+    ]
+  },
+  {
+    "id": "unknown-error",
+    "title": "catch の e は unknown",
+    "text": "<p>商品の名前を返す関数 <code>productName</code> の <code>catch</code> で、<code>e.message</code> が型エラー(TS18046)になっています。<code>e</code> が Error オブジェクトかを確かめてから <code>e.message</code> を使うように直してください。Error でないときは <code>\"エラー: \" + String(e)</code> を返します。</p>",
+    "starter": "async function productName(id: number): Promise<string> {\n  try {\n    const res = await fetch(\"https://shop.example/api/products/\" + id);\n    const data = await res.json();\n    if (!res.ok) {\n      throw new Error(data.error);\n    }\n    return data.name;\n  } catch (e) {\n    return \"エラー: \" + e.message;\n  }\n}\n\nconsole.log(await productName(4));\nconsole.log(await productName(99));\n",
+    "answer": "async function productName(id: number): Promise<string> {\n  try {\n    const res = await fetch(\"https://shop.example/api/products/\" + id);\n    const data = await res.json();\n    if (!res.ok) {\n      throw new Error(data.error);\n    }\n    return data.name;\n  } catch (e) {\n    if (e instanceof Error) {\n      return \"エラー: \" + e.message;\n    }\n    return \"エラー: \" + String(e);\n  }\n}\n\nconsole.log(await productName(4));\nconsole.log(await productName(99));",
+    "hints": [
+      "if (e instanceof Error) の中では、e.message が使えます。",
+      "if の中で return \"エラー: \" + e.message;、if のあとで return \"エラー: \" + String(e); です。"
+    ],
+    "calls": [
+      {
+        "call": "productName(4)",
+        "expect": "マウス"
+      },
+      {
+        "call": "productName(99)",
+        "expect": "エラー: 商品が見つかりません"
+      }
+    ]
+  },
+  {
+    "id": "order",
+    "title": "注文の結果に型を付ける",
+    "text": "<p>商品の番号と数量を受け取り、<code>https://shop.example/api/orders</code> に POST で注文する関数 <code>order(productId: number, quantity: number): Promise&lt;string&gt;</code> を作ってください。</p><ul><li>うまくいったら(<code>res.ok</code>)、返ってきた <code>Order</code> から「<code>マウスを2個 注文しました(5000円)</code>」のように返す</li><li>だめなら、返ってきたデータの <code>error</code> をそのまま返す</li></ul><p>送るデータは <code>JSON.stringify({ productId, quantity })</code>、ヘッダーは <code>{ \"Content-Type\": \"application/json\" }</code> です。</p>",
+    "starter": "type Order = {\n  orderId: number;\n  name: string;\n  quantity: number;\n  total: number;\n};\n\nasync function order(productId: number, quantity: number): Promise<string> {\n\n}\n\nconsole.log(await order(4, 2));\nconsole.log(await order(1, 10));\n",
+    "answer": "type Order = {\n  orderId: number;\n  name: string;\n  quantity: number;\n  total: number;\n};\n\nasync function order(productId: number, quantity: number): Promise<string> {\n  const res = await fetch(\"https://shop.example/api/orders\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ productId, quantity }),\n  });\n  if (!res.ok) {\n    const data: { error: string } = await res.json();\n    return data.error;\n  }\n  const o: Order = await res.json();\n  return o.name + \"を\" + o.quantity + \"個 注文しました(\" + o.total + \"円)\";\n}\n\nconsole.log(await order(4, 2));\nconsole.log(await order(1, 10));",
+    "hints": [
+      "fetch の2つ目に { method: \"POST\", headers: { ... }, body: JSON.stringify({ productId, quantity }) } を渡します。",
+      "if (!res.ok) なら const data: { error: string } = await res.json(); で data.error を返し、そうでなければ const o: Order = await res.json(); で文章を作ります。"
+    ],
+    "calls": [
+      {
+        "call": "order(4, 2)",
+        "expect": "マウスを2個 注文しました(5000円)"
+      },
+      {
+        "call": "order(1, 10)",
+        "expect": "在庫が足りません(在庫 5個)"
+      },
+      {
+        "call": "order(99, 1)",
+        "expect": "商品が見つかりません"
+      }
+    ]
+  }
+]

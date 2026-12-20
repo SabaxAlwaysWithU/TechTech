@@ -2,7 +2,7 @@
   "title": "Python",
   "description": "全12レッスンと総合演習。読みやすさで人気のプログラミング言語。計算、文字列、条件、リスト、辞書、関数、エラーの読み方、クラス、ファイル、内包表記、並べ替え、標準ライブラリまで。",
   "group": "programming",
-  "order": 6,
+  "order": 7,
   "practice": "python",
   "languages": [
     "python",

@@ -6,10 +6,10 @@
 
 ```
 npm install
-npm run dev                   # http://localhost:4321(先に Pyodide を public/pyodide/ にコピーする)
+npm run dev                   # http://localhost:4321(先に Pyodide を public/pyodide/、TypeScript を public/typescript/ にコピーする)
 npm run build                 # dist/ に静的HTMLを出力(同上)。続けて Pagefind が検索の索引を dist/pagefind/ に作る
 npm run preview               # dist/ を確認
-node scripts/check-tasks.mjs  # 全課題の模範解答を実行して確かめる(SQL、JavaScript、Python)、ほかは形を確かめる
+node scripts/check-tasks.mjs  # 全課題の模範解答を実行して確かめる(SQL、JavaScript、TypeScript、Python など)、ほかは形を確かめる
 node scripts/browser-check.mjs # ビルド後に、全課題をブラウザで解いて確かめる、全ページのスマホ幅も見る
 ```
 
@@ -49,6 +49,7 @@ src/
 public/og.png                SNS でリンクを貼ったときのカードの画像(1200×630)。元は scripts/og-image.html(作り直し方はファイルの先頭)
 public/sql-wasm-browser.wasm sql.js 本体(node_modules/sql.js/dist/ からコピー)
 public/pyodide/              Python 本体(Pyodide)。ビルドのたびに scripts/copy-pyodide.mjs が node_modules からコピーする。git には入れない
+public/typescript/           TypeScript コンパイラ(typescript.js)、標準の型(libs.json)、エラーの日本語訳(ja.json)。ビルドのたびに scripts/copy-typescript.mjs が node_modules から用意する。git には入れない
 src/lib/picoc.gen.js         C のインタプリタ(picoc-js、MIT)。scripts/prepare-picoc.mjs が node_modules から3か所だけ書き換えて作る。git には入れない
 ```
 
@@ -109,6 +110,15 @@ JavaScript(利用者のコードを隔離された iframe で実行し、[jsrunn
 - フォーム: iframe は `allow-forms` 付き(ないと submit イベントが起きない)。`preventDefault` を忘れた送信は、練習場が止めてエラーとして知らせる(本物ならページが読み込み直される)
 - `localStorage` は練習用の保存場所([jsrun-core.js](src/lib/jsrun-core.js) の `fakeStorage`。iframe が別オリジンのため本物は使えない)。中身は練習場の「ブラウザに保存されているデータ」の欄に出る。課題では実行のたびに `storage`(最初の中身)から始め、`expectStorage`(キー → 値、`null` は「ない」)で判定する。フリーモードと記事の例では、実行をまたいで残る
 - 記事の「練習場で試す」(`?code=` があって `?task=` がない)から開いたときは、課題を選ばない「記事の例を試す」状態になり、判定しない
+
+TypeScript(Web Worker の中の本物の TypeScript で型チェックし、変換した JavaScript を JavaScript の練習場と同じ仕組みで動かす。[tsrunner.ts](src/lib/tsrunner.ts)):
+
+- 練習場は JavaScript のもの(`JsPractice.astro`)に `lang="ts"` を付けたもの。field.json の `practice` は `ts`
+- 型チェックと変換は [ts-core.js](src/lib/ts-core.js) の1か所で、ブラウザ([tsworker.ts](src/lib/tsworker.ts))と `check-tasks.mjs`(node_modules の typescript)の両方が使う。設定は `strict`、ES2022、1つのファイルを部品(module)として扱うので、いちばん外側で `await` が使える。標準の型は ES2022 までで、画面(DOM)の型はない。代わりに練習場にある `console`、`setTimeout`、練習用の `fetch` の型だけを足している(`PRACTICE_DTS`)
+- 型エラーがあると実行しない。何行目・何文字目、TypeScript の日本語の文、番号(TS2322 など)を出し、よく出る番号には補足を足す(`TS_HINTS`)
+- 型エラーがなければ、`expectOutput` と `calls` は JavaScript と同じ書き方で判定する(`calls` の式は変換後の JavaScript の中で評価するので、型は見ない)
+- `expectTypeErrors`(番号の配列): わざと型エラーを出させる課題。型エラーの番号の集まりがちょうどこれなら正解。`calls` / `expectOutput` もあれば、そのあと実行して比べる。`check-tasks.mjs` は、模範解答の型エラーがこの通りか、starter のままでは同じにならないかを確かめる
+- TypeScript は 6.0(JavaScript で書かれた最後の版。7 からは Go で書かれていてブラウザでは動かしにくい)。package.json で固定(`typescript`)。初回は約10MB(圧縮して約2MB)を読み込み、終わるまで「実行」は押せない。2回目からの型チェックは数十ミリ秒。10秒たっても返事がなければ Web Worker を作り直す
 
 Python(Web Worker の中の Pyodide で実行し、[pyrunner.ts](src/lib/pyrunner.ts) で判定):
 
@@ -222,3 +232,4 @@ OS / シェル(コマンドを打つたびに仮想マシンの状態を `shellC
 28. 復習 — クイズで1問答えるたびに、間違えた問題を進捗の missed に入れ、正解したら外す。`/review/` で全部まとめて、または分野ごとに解き直せる(出題の途中で「記事を読み直す」は新しいタブ)。間違えたままの問題があると、トップページに入口が出る。クイズのページの出題は lib/quiz-runner.ts に移して共通にした。問題は問題文から作る印(lib/quizkey.ts)で見分けるので、`check-tasks.mjs` が同じレッスン内の問題文の重複を止める(2026-12-20)
 29. おすすめの順番 — 目的別に3つ(Webサイトを作って公開したい / プログラミングを基礎から / パソコンやサーバーのしくみ)。まとまりをまたいで分野を並べ、それぞれに「なぜこの順か」の一言を付けた。中身は content/routes.json(`check-tasks.mjs` が分野の有無・重複を確かめる)。1つ選ぶと、トップページに「続き: 分野 · レッスン」が出る。終えたレッスン = 記事・クイズ・練習の3ステップすべて(2026-12-20)
 30. sitemap と OGP — `@astrojs/sitemap` で sitemap-index.xml(トップ、おすすめの順番、分野、記事の 135 ページ。クイズ・練習場・設定・検索・復習は入れない。site がいるので SITE を渡したビルドでだけできる)。全ページに description、canonical、OGP(og:title / description / image / url、twitter:card)。カードの画像は1枚(public/og.png)。設定・検索・復習は noindex。robots.txt はドメインの直下(<user>.github.io)にしか置けないので作らない(2026-12-20)
+31. TypeScript 分野 — JavaScript の練習場を広げ、本物の TypeScript 6.0 を Web Worker で動かす(型エラーは日本語、何行目・何文字目と補足付き)。7レッスン(TypeScript とは、基本の型と配列、関数の型、オブジェクトの型、ユニオン型と絞り込み、ジェネリクスと便利な型、非同期と API の型)+ 総合演習「在庫管理の部品を型で守る」。課題37。わざと型エラーを出させる課題(`expectTypeErrors`)もある。「Webを作る」の JavaScript の次に置き、おすすめの順番の「Webサイトを作って公開したい」の最後にも足した(2026-12-20)

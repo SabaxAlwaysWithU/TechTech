@@ -1,0 +1,126 @@
+[
+  {
+    "id": "format-id",
+    "title": "typeof で絞り込む",
+    "text": "<p>番号は数のことも文字列のこともあります。数なら先頭に <code>#</code> を付け(<code>12</code> → <code>#12</code>)、文字列なら大文字にして(<code>\"ab-3\"</code> → <code>AB-3</code>)返すように、<code>formatId</code> を直してください。今は数のときを考えていないので型エラー(TS2339)です。</p>",
+    "starter": "function formatId(id: string | number): string {\n  return id.toUpperCase();\n}\n\nconsole.log(formatId(12));\nconsole.log(formatId(\"ab-3\"));\n",
+    "answer": "function formatId(id: string | number): string {\n  if (typeof id === \"number\") {\n    return \"#\" + id;\n  }\n  return id.toUpperCase();\n}\n\nconsole.log(formatId(12));\nconsole.log(formatId(\"ab-3\"));",
+    "hints": [
+      "if (typeof id === \"number\") の中では、id は数として扱えます。",
+      "数なら return \"#\" + id; を先に書くと、そのあとの id は文字列だけになります。"
+    ],
+    "calls": [
+      {
+        "call": "formatId(12)",
+        "expect": "#12"
+      },
+      {
+        "call": "formatId(\"ab-3\")",
+        "expect": "AB-3"
+      },
+      {
+        "call": "formatId(0)",
+        "expect": "#0"
+      }
+    ]
+  },
+  {
+    "id": "size",
+    "title": "決まった値だけの型",
+    "text": "<p><code>\"S\" | \"M\" | \"L\"</code> の型 <code>Size</code> を作り、<code>price</code> の引数の型にしてください。すると、サイズ表にない <code>price(\"XL\")</code> が型エラー(TS2345)になります。この課題は、その型エラーが出て、<code>price</code> が正しく動けば正解です。</p>",
+    "starter": "function price(size: string): number {\n  if (size === \"S\") return 300;\n  if (size === \"M\") return 400;\n  return 500;\n}\n\nconsole.log(price(\"M\"));\nprice(\"XL\");\n",
+    "answer": "type Size = \"S\" | \"M\" | \"L\";\n\nfunction price(size: Size): number {\n  if (size === \"S\") return 300;\n  if (size === \"M\") return 400;\n  return 500;\n}\n\nconsole.log(price(\"M\"));\nprice(\"XL\");",
+    "hints": [
+      "type Size = \"S\" | \"M\" | \"L\"; を作ります。",
+      "引数を size: Size にします。"
+    ],
+    "expectTypeErrors": [
+      2345
+    ],
+    "calls": [
+      {
+        "call": "price(\"S\")",
+        "expect": 300
+      },
+      {
+        "call": "price(\"M\")",
+        "expect": 400
+      },
+      {
+        "call": "price(\"L\")",
+        "expect": 500
+      }
+    ]
+  },
+  {
+    "id": "find",
+    "title": "見つからないかもしれない",
+    "text": "<p><code>find</code> は見つからないと <code>undefined</code> を返すので、<code>item.name</code> が型エラー(TS18048)になっています。見つからないときは「<code>モニター は見つかりません</code>」のように返すように直してください。</p>",
+    "starter": "type Product = { name: string; price: number };\nconst items: Product[] = [\n  { name: \"マウス\", price: 2500 },\n  { name: \"キーボード\", price: 6800 },\n];\n\nfunction priceText(name: string): string {\n  const item = items.find((p) => p.name === name);\n  return item.name + \": \" + item.price + \"円\";\n}\n\nconsole.log(priceText(\"マウス\"));\nconsole.log(priceText(\"モニター\"));\n",
+    "answer": "type Product = { name: string; price: number };\nconst items: Product[] = [\n  { name: \"マウス\", price: 2500 },\n  { name: \"キーボード\", price: 6800 },\n];\n\nfunction priceText(name: string): string {\n  const item = items.find((p) => p.name === name);\n  if (item === undefined) {\n    return name + \" は見つかりません\";\n  }\n  return item.name + \": \" + item.price + \"円\";\n}\n\nconsole.log(priceText(\"マウス\"));\nconsole.log(priceText(\"モニター\"));",
+    "hints": [
+      "if (item === undefined) で、見つからなかったときを先に return します。",
+      "if のあとでは item は Product なので、item.name が使えます。"
+    ],
+    "calls": [
+      {
+        "call": "priceText(\"マウス\")",
+        "expect": "マウス: 2500円"
+      },
+      {
+        "call": "priceText(\"キーボード\")",
+        "expect": "キーボード: 6800円"
+      },
+      {
+        "call": "priceText(\"モニター\")",
+        "expect": "モニター は見つかりません"
+      }
+    ]
+  },
+  {
+    "id": "city",
+    "title": "?. と ??",
+    "text": "<p>住所が登録されていないこともある <code>User</code> から、市区町村を返す関数 <code>cityOf(u: User): string</code> を作ってください。住所がないときは <code>\"未登録\"</code> を返します。<code>?.</code> と <code>??</code> を使うと1行で書けます。</p>",
+    "starter": "type User = {\n  name: string;\n  address?: { city: string };\n};\n\nfunction cityOf(u: User): string {\n\n}\n\nconsole.log(cityOf({ name: \"佐藤\", address: { city: \"札幌市\" } }));\nconsole.log(cityOf({ name: \"鈴木\" }));\n",
+    "answer": "type User = {\n  name: string;\n  address?: { city: string };\n};\n\nfunction cityOf(u: User): string {\n  return u.address?.city ?? \"未登録\";\n}\n\nconsole.log(cityOf({ name: \"佐藤\", address: { city: \"札幌市\" } }));\nconsole.log(cityOf({ name: \"鈴木\" }));",
+    "hints": [
+      "u.address?.city は、住所がなければ undefined になります。",
+      "return u.address?.city ?? \"未登録\";"
+    ],
+    "calls": [
+      {
+        "call": "cityOf({ name: \"佐藤\", address: { city: \"札幌市\" } })",
+        "expect": "札幌市"
+      },
+      {
+        "call": "cityOf({ name: \"鈴木\" })",
+        "expect": "未登録"
+      }
+    ]
+  },
+  {
+    "id": "shape",
+    "title": "種類で分ける",
+    "text": "<p>正方形(<code>kind: \"square\"</code>、一辺 <code>size</code>)と長方形(<code>kind: \"rect\"</code>、<code>width</code> と <code>height</code>)の面積を返す関数 <code>area(s: Shape): number</code> を作ってください。</p>",
+    "starter": "type Shape =\n  | { kind: \"square\"; size: number }\n  | { kind: \"rect\"; width: number; height: number };\n\nfunction area(s: Shape): number {\n\n}\n\nconsole.log(area({ kind: \"square\", size: 3 }));\nconsole.log(area({ kind: \"rect\", width: 2, height: 5 }));\n",
+    "answer": "type Shape =\n  | { kind: \"square\"; size: number }\n  | { kind: \"rect\"; width: number; height: number };\n\nfunction area(s: Shape): number {\n  if (s.kind === \"square\") {\n    return s.size * s.size;\n  }\n  return s.width * s.height;\n}\n\nconsole.log(area({ kind: \"square\", size: 3 }));\nconsole.log(area({ kind: \"rect\", width: 2, height: 5 }));",
+    "hints": [
+      "if (s.kind === \"square\") の中では s.size が使えます。",
+      "正方形は s.size * s.size、そのあとの長方形は s.width * s.height を返します。"
+    ],
+    "calls": [
+      {
+        "call": "area({ kind: \"square\", size: 3 })",
+        "expect": 9
+      },
+      {
+        "call": "area({ kind: \"rect\", width: 2, height: 5 })",
+        "expect": 10
+      },
+      {
+        "call": "area({ kind: \"square\", size: 10 })",
+        "expect": 100
+      }
+    ]
+  }
+]

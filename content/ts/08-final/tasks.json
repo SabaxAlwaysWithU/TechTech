@@ -1,0 +1,154 @@
+[
+  {
+    "id": "value",
+    "title": "1 在庫の合計金額",
+    "text": "<p>商品の一覧を受け取り、在庫の合計金額(価格 × 在庫数 の合計)を返す関数 <code>inventoryValue(items: Item[]): number</code> を作ってください。空の一覧なら <code>0</code> です。</p>",
+    "starter": "type Item = {\n  readonly id: number;\n  name: string;\n  price: number;\n  stock: number;\n};\n\nfunction inventoryValue(items: Item[]): number {\n\n}\n\nconst items: Item[] = [\n  { id: 1, name: \"マウス\", price: 2500, stock: 40 },\n  { id: 2, name: \"モニター\", price: 32000, stock: 3 },\n];\nconsole.log(inventoryValue(items));\n",
+    "answer": "type Item = {\n  readonly id: number;\n  name: string;\n  price: number;\n  stock: number;\n};\n\nfunction inventoryValue(items: Item[]): number {\n  let total = 0;\n  for (const item of items) {\n    total += item.price * item.stock;\n  }\n  return total;\n}\n\nconst items: Item[] = [\n  { id: 1, name: \"マウス\", price: 2500, stock: 40 },\n  { id: 2, name: \"モニター\", price: 32000, stock: 3 },\n];\nconsole.log(inventoryValue(items));",
+    "hints": [
+      "let total = 0; を用意して、for (const item of items) で item.price * item.stock を足していきます。",
+      "繰り返しのあとで return total; です。"
+    ],
+    "calls": [
+      {
+        "call": "inventoryValue([{ id: 1, name: \"マウス\", price: 2500, stock: 40 }, { id: 2, name: \"モニター\", price: 32000, stock: 3 }])",
+        "expect": 196000
+      },
+      {
+        "call": "inventoryValue([])",
+        "expect": 0
+      }
+    ]
+  },
+  {
+    "id": "status",
+    "title": "2 在庫の状態",
+    "text": "<p>在庫数を受け取り、状態を返す関数 <code>status(stock: number): Status</code> を作ってください。<code>Status</code> は <code>\"在庫あり\" | \"残りわずか\" | \"在庫なし\"</code> の型で、自分で作ります。</p><ul><li>0 なら「在庫なし」</li><li>1〜4 なら「残りわずか」</li><li>5 以上なら「在庫あり」</li></ul>",
+    "starter": "\n\nfunction status(stock: number): Status {\n\n}\n\nconsole.log(status(3));\n",
+    "answer": "type Status = \"在庫あり\" | \"残りわずか\" | \"在庫なし\";\n\nfunction status(stock: number): Status {\n  if (stock === 0) return \"在庫なし\";\n  if (stock < 5) return \"残りわずか\";\n  return \"在庫あり\";\n}\n\nconsole.log(status(3));",
+    "hints": [
+      "type Status = \"在庫あり\" | \"残りわずか\" | \"在庫なし\"; を作ります。",
+      "0 のときを先に返し、次に 5 未満、最後に残りを返します。"
+    ],
+    "calls": [
+      {
+        "call": "status(0)",
+        "expect": "在庫なし"
+      },
+      {
+        "call": "status(1)",
+        "expect": "残りわずか"
+      },
+      {
+        "call": "status(4)",
+        "expect": "残りわずか"
+      },
+      {
+        "call": "status(5)",
+        "expect": "在庫あり"
+      },
+      {
+        "call": "status(40)",
+        "expect": "在庫あり"
+      }
+    ]
+  },
+  {
+    "id": "restock",
+    "title": "3 入荷を記録する",
+    "text": "<p>商品の一覧、商品番号、入荷した数を受け取り、その商品の在庫を増やす関数 <code>restock(items: Item[], id: number, amount: number): string</code> を作ってください。</p><ul><li>見つかったら在庫を増やし、「<code>マウス: 在庫 45個</code>」のように返す</li><li>ない番号なら「<code>番号 99 の商品はありません</code>」と返す</li></ul>",
+    "starter": "type Item = {\n  readonly id: number;\n  name: string;\n  price: number;\n  stock: number;\n};\n\nfunction restock(items: Item[], id: number, amount: number): string {\n\n}\n\nconst items: Item[] = [\n  { id: 1, name: \"マウス\", price: 2500, stock: 40 },\n  { id: 2, name: \"モニター\", price: 32000, stock: 3 },\n];\nconsole.log(restock(items, 1, 5));\nconsole.log(restock(items, 99, 1));\n",
+    "answer": "type Item = {\n  readonly id: number;\n  name: string;\n  price: number;\n  stock: number;\n};\n\nfunction restock(items: Item[], id: number, amount: number): string {\n  const item = items.find((i) => i.id === id);\n  if (item === undefined) {\n    return \"番号 \" + id + \" の商品はありません\";\n  }\n  item.stock += amount;\n  return item.name + \": 在庫 \" + item.stock + \"個\";\n}\n\nconst items: Item[] = [\n  { id: 1, name: \"マウス\", price: 2500, stock: 40 },\n  { id: 2, name: \"モニター\", price: 32000, stock: 3 },\n];\nconsole.log(restock(items, 1, 5));\nconsole.log(restock(items, 99, 1));",
+    "hints": [
+      "items.find((i) => i.id === id) で探します。結果は Item か undefined です。",
+      "undefined なら先に return し、そのあとで item.stock += amount; します。"
+    ],
+    "calls": [
+      {
+        "call": "restock([{ id: 1, name: \"マウス\", price: 2500, stock: 40 }], 1, 5)",
+        "expect": "マウス: 在庫 45個"
+      },
+      {
+        "call": "restock([{ id: 1, name: \"マウス\", price: 2500, stock: 40 }, { id: 2, name: \"モニター\", price: 32000, stock: 3 }], 2, 10)",
+        "expect": "モニター: 在庫 13個"
+      },
+      {
+        "call": "restock([{ id: 1, name: \"マウス\", price: 2500, stock: 40 }], 99, 1)",
+        "expect": "番号 99 の商品はありません"
+      }
+    ]
+  },
+  {
+    "id": "group-by",
+    "title": "4 グループに分ける",
+    "text": "<p>どんな型の配列でも使える関数 <code>groupBy</code> を完成させてください。配列と「1つの要素からグループ名を作る関数」を受け取り、グループ名ごとに要素の配列をまとめた <code>Record&lt;string, T[]&gt;</code> を返します。グループの順番は、初めて出てきた順です。</p>",
+    "starter": "function groupBy<T>(items: T[], keyOf: (item: T) => string): Record<string, T[]> {\n  const groups: Record<string, T[]> = {};\n\n  return groups;\n}\n\nconsole.log(groupBy([1, 2, 3, 4], (n) => (n % 2 === 0 ? \"偶数\" : \"奇数\")));\n",
+    "answer": "function groupBy<T>(items: T[], keyOf: (item: T) => string): Record<string, T[]> {\n  const groups: Record<string, T[]> = {};\n  for (const item of items) {\n    const key = keyOf(item);\n    if (groups[key] === undefined) {\n      groups[key] = [];\n    }\n    groups[key].push(item);\n  }\n  return groups;\n}\n\nconsole.log(groupBy([1, 2, 3, 4], (n) => (n % 2 === 0 ? \"偶数\" : \"奇数\")));",
+    "hints": [
+      "for (const item of items) で1つずつ、const key = keyOf(item); でグループ名を作ります。",
+      "groups[key] が undefined なら groups[key] = []; を作ってから groups[key].push(item); します。"
+    ],
+    "calls": [
+      {
+        "call": "groupBy([1, 2, 3, 4], (n) => (n % 2 === 0 ? \"偶数\" : \"奇数\"))",
+        "expect": {
+          "奇数": [
+            1,
+            3
+          ],
+          "偶数": [
+            2,
+            4
+          ]
+        }
+      },
+      {
+        "call": "groupBy([\"さば\", \"さんま\", \"たら\"], (s) => s[0])",
+        "expect": {
+          "さ": [
+            "さば",
+            "さんま"
+          ],
+          "た": [
+            "たら"
+          ]
+        }
+      },
+      {
+        "call": "groupBy([], (x) => String(x))",
+        "expect": {}
+      }
+    ]
+  },
+  {
+    "id": "low-stock",
+    "title": "5 在庫の少ない商品",
+    "text": "<p>お店の API(<code>https://shop.example/api/products</code>)から商品の一覧を取ってきて、在庫が <code>limit</code> 個未満の商品の名前を、一覧の順に返す関数 <code>lowStock(limit: number): Promise&lt;string[]&gt;</code> を作ってください。受け取るデータには型を付けます。</p>",
+    "starter": "type Product = {\n  id: number;\n  name: string;\n  category: string;\n  price: number;\n  stock: number;\n};\n\nasync function lowStock(limit: number): Promise<string[]> {\n\n}\n\nconsole.log(await lowStock(10));\n",
+    "answer": "type Product = {\n  id: number;\n  name: string;\n  category: string;\n  price: number;\n  stock: number;\n};\n\nasync function lowStock(limit: number): Promise<string[]> {\n  const res = await fetch(\"https://shop.example/api/products\");\n  const items: Product[] = await res.json();\n  return items.filter((p) => p.stock < limit).map((p) => p.name);\n}\n\nconsole.log(await lowStock(10));",
+    "hints": [
+      "const items: Product[] = await res.json(); で型を付けて受け取ります。",
+      "items.filter((p) => p.stock < limit).map((p) => p.name) を返します。"
+    ],
+    "calls": [
+      {
+        "call": "lowStock(10)",
+        "expect": [
+          "ノートパソコン",
+          "デスクトップパソコン",
+          "タブレット"
+        ]
+      },
+      {
+        "call": "lowStock(4)",
+        "expect": [
+          "デスクトップパソコン"
+        ]
+      },
+      {
+        "call": "lowStock(1)",
+        "expect": []
+      }
+    ]
+  }
+]

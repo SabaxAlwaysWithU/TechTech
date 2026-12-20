@@ -2,7 +2,7 @@
   "title": "Linux",
   "description": "全6レッスンと総合演習。サーバーで使う Linux の道具。パイプ、apt、systemctl、ログ、ディスク、SSH を疑似ターミナルで打つ。",
   "group": "basics",
-  "order": 12,
+  "order": 13,
   "practice": "shell",
   "languages": [
     "sh",

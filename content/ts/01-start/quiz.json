@@ -1,0 +1,42 @@
+[
+  {
+    "question": "TypeScript の型エラーが見つかるのはいつですか?",
+    "options": [
+      "プログラムを動かす前",
+      "プログラムが動き終わったあと",
+      "ブラウザを閉じたとき",
+      "エラーは見つからない"
+    ],
+    "explanation": "TypeScript は動かす前に型をチェックします。JavaScript では動かしてみるまで気づけない間違いを、先に見つけられます。"
+  },
+  {
+    "question": "let price: number = 1200; の「: number」を何と呼びますか?",
+    "options": [
+      "型注釈",
+      "引数",
+      "戻り値",
+      "コメント"
+    ],
+    "explanation": "変数名のあとの : 型 を型注釈と呼びます。この変数には数しか入らない、というラベルです。"
+  },
+  {
+    "question": "let count = 10; のあと count = \"十\"; と書くとどうなりますか?",
+    "options": [
+      "型エラーになる(count は number と推論される)",
+      "count が文字列になる",
+      "count が 10 のまま変わらない",
+      "count が NaN になる"
+    ],
+    "explanation": "最初に 10 を入れたので、count は number と推論されます。型注釈を書かなくても、文字列を入れると型エラーです。"
+  },
+  {
+    "question": "TypeScript のプログラムは、ブラウザでどうやって動きますか?",
+    "options": [
+      "型を消して JavaScript に変換してから動く",
+      "ブラウザが TypeScript をそのまま読む",
+      "型を調べながら1行ずつ動く",
+      "サーバーでしか動かない"
+    ],
+    "explanation": "ブラウザが動かせるのは JavaScript です。TypeScript は型をチェックしたあと、型の部分を消して JavaScript にします。"
+  }
+]
