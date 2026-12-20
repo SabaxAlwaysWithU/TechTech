@@ -172,6 +172,30 @@ export interface Lesson {
   tasks: Task[];
 }
 
+/** おすすめの順番(content/routes.json)。ページに渡すときは、各分野のレッスンの一覧も付ける(lib/routes.ts が進み具合を計算する) */
+export interface RouteLesson { id: string; number: number; title: string; href: string; quiz: number; tasks: number }
+export interface RouteStep { field: string; fieldTitle: string; why: string; href: string; lessons: RouteLesson[] }
+export interface Route { id: string; title: string; description: string; steps: RouteStep[] }
+import routeList from '../../content/routes.json';
+export async function getRoutes(): Promise<Route[]> {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const lessons = await getLessons();
+  return (routeList as { id: string; title: string; description: string; steps: { field: string; why: string }[] }[]).map((r) => ({
+    id: r.id,
+    title: r.title,
+    description: r.description,
+    steps: r.steps.map((s) => ({
+      field: s.field,
+      fieldTitle: getField(s.field)?.title ?? s.field,
+      why: s.why,
+      href: `${base}/${s.field}/`,
+      lessons: lessons
+        .filter((l) => l.field === s.field)
+        .map((l) => ({ id: l.id, number: l.number, title: l.title, href: `${base}/${l.field}/${l.slug}/`, quiz: l.quiz.length, tasks: l.tasks.length })),
+    })),
+  }));
+}
+
 /** トップページの分野のまとまり。content/groups.json の並び順で出す */
 export interface FieldGroup {
   id: string;

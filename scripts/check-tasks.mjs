@@ -70,6 +70,23 @@ const SQL = await initSqlJs();
 const root = join(import.meta.dirname, '..', 'content');
 let failures = 0;
 const groupIds = JSON.parse(readFileSync(join(root, 'groups.json'), 'utf8')).map((g) => g.id);
+// おすすめの順番(content/routes.json): 分野があるか、同じ順番に同じ分野が2回ないか、理由が書いてあるか
+{
+  const routes = JSON.parse(readFileSync(join(root, 'routes.json'), 'utf8'));
+  const ids = new Set();
+  for (const r of routes) {
+    if (ids.has(r.id)) { console.log(`!! routes.json: id「${r.id}」が2つあります`); failures++; }
+    ids.add(r.id);
+    const seen = new Set();
+    for (const st of r.steps) {
+      if (!existsSync(join(root, st.field, 'field.json'))) { console.log(`!! routes.json の「${r.title}」: 分野「${st.field}」がありません`); failures++; }
+      if (seen.has(st.field)) { console.log(`!! routes.json の「${r.title}」: 分野「${st.field}」が2回あります`); failures++; }
+      if (!st.why?.trim()) { console.log(`!! routes.json の「${r.title}」: 分野「${st.field}」の why が空です`); failures++; }
+      seen.add(st.field);
+    }
+  }
+  console.log(`おすすめの順番: ${routes.length}つ`);
+}
 
 for (const field of readdirSync(root)) {
   if (!statSync(join(root, field)).isDirectory()) continue;
